@@ -119,7 +119,7 @@
 
         .photo-card {
             position: relative;
-            width: 110px;
+            width: 124px;
             border-radius: 0.75rem;
             background: #ffffff;
             border: 1px solid #cbd5e1;
@@ -165,6 +165,99 @@
             pointer-events: none;
         }
 
+        .photo-blur-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 0.62rem;
+            padding: 2px 5px;
+            pointer-events: none;
+        }
+
+        #blurCanvasWrap {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            line-height: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #blurCanvas {
+            max-width: 100%;
+            max-height: 60vh;
+            border-radius: 0.5rem;
+            touch-action: none;
+            cursor: crosshair;
+            display: block;
+        }
+
+        #blurBrushCursor {
+            position: absolute;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.8), inset 0 0 0 1px rgba(15, 23, 42, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            display: none;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .blur-range {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 999px;
+            background: linear-gradient(to right, #0d6efd 0%, #0d6efd var(--range-pct, 50%), #cbd5e1 var(--range-pct, 50%), #cbd5e1 100%);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .blur-range::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: transparent;
+        }
+
+        .blur-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            margin-top: -5px;
+            border-radius: 50%;
+            background: #0d6efd;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+            cursor: pointer;
+        }
+
+        .blur-range::-moz-range-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #cbd5e1;
+        }
+
+        .blur-range::-moz-range-progress {
+            height: 8px;
+            border-radius: 999px;
+            background: #0d6efd;
+        }
+
+        .blur-range::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #0d6efd;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+            cursor: pointer;
+        }
+
+        [data-theme="dark"] .blur-range {
+            background: linear-gradient(to right, #3b82f6 0%, #3b82f6 var(--range-pct, 50%), #475569 var(--range-pct, 50%), #475569 100%);
+        }
+
         [data-theme="dark"] .editor-container-box,
         [data-theme="dark"] .preview-card,
         [data-theme="dark"] .upload-zone,
@@ -178,6 +271,56 @@
         [data-theme="dark"] .ql-container.ql-snow,
         [data-theme="dark"] .preview-card p {
             color: #f8fafc !important;
+        }
+
+        .mode-tabs .nav-link {
+            border-radius: 999px;
+            font-weight: 700;
+            color: var(--color-royal);
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            padding: 0.55rem 1.2rem;
+            transition: all 0.2s ease;
+        }
+
+        .mode-tabs .nav-link:hover {
+            background: #eef6ff;
+            border-color: var(--color-primary);
+        }
+
+        .mode-tabs .nav-link.active {
+            background: var(--color-primary, #0077b6);
+            color: #ffffff !important;
+            border-color: var(--color-primary, #0077b6);
+            box-shadow: 0 4px 12px rgba(0, 119, 182, 0.22);
+        }
+
+        .manage-article-card {
+            border-radius: 1rem;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+        }
+
+        .manage-article-thumb {
+            width: 110px;
+            height: 82px;
+            object-fit: cover;
+            border-radius: 0.75rem;
+            background: #e2e8f0;
+        }
+
+        [data-theme="dark"] .mode-tabs .nav-link:not(.active),
+        [data-theme="dark"] .manage-article-card,
+        [data-theme="dark"] .bg-light,
+        [data-theme="dark"] #photoBlurModal .bg-white,
+        [data-theme="dark"] #photoBlurModal .modal-content {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+
+        [data-theme="dark"] .text-royal {
+            color: #93c5fd !important;
         }
     </style>
 </head>
@@ -216,6 +359,111 @@
 
             <div class="card border-0 rounded-4 shadow-sm p-4 p-md-5 mb-5"
                 style="background-color: var(--color-bg-card, #ffffff);">
+
+                <!-- Mot de passe partagé (Nouvel article + Gestion) -->
+                <div class="p-3 bg-light rounded-4 border mb-4">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-7 col-sm-12">
+                            <label class="form-label fw-bold text-royal small"><i
+                                    class="bi bi-shield-lock-fill text-primary me-1"></i>Mot de passe de
+                                rédaction</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0"><i
+                                        class="bi bi-lock text-muted"></i></span>
+                                <input type="password" class="form-control border-start-0" id="secretCode"
+                                    autocomplete="current-password" placeholder="Mot de passe école..." required>
+                                <button class="btn btn-outline-secondary" type="button" id="togglePasswordBtn"><i
+                                        class="bi bi-eye" id="togglePasswordIcon"></i></button>
+                            </div>
+                        </div>
+                        <div class="col-md-5 col-sm-12 d-flex align-items-end">
+                            <div class="form-text small text-muted mb-1"><i class="bi bi-info-circle me-1"></i>Mot
+                                de passe mémorisé sur cet appareil. Requis pour publier, modifier ou supprimer.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bandeau de navigation : Nouvel article / Gérer les articles -->
+                <ul class="nav nav-pills mode-tabs gap-2 mb-4 pb-3 border-bottom" id="modeTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="tabCreateBtn" type="button">
+                            <i class="bi bi-pencil-square me-1"></i>Nouvel article
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tabManageBtn" type="button">
+                            <i class="bi bi-collection me-1"></i>Gérer les articles en ligne
+                            <span class="badge bg-secondary-subtle text-dark rounded-pill ms-1 d-none" id="articlesCountBadge">0</span>
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- PANNEAU GESTION DES ARTICLES EN LIGNE -->
+                <div id="managePanel" class="d-none">
+                    <!-- Encart À la une (Désépingler ponctuellement) -->
+                    <div id="pinnedBannerBox" class="mb-4"></div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                        <h5 class="fw-bold text-royal mb-0"><i class="bi bi-list-ul text-primary me-2"></i>Sélectionner un article</h5>
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" id="btnRefreshArticles">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Actualiser la liste
+                        </button>
+                    </div>
+
+                    <div id="manageLoading" class="text-center py-4 d-none">
+                        <div class="spinner-border text-primary mb-2" role="status"></div>
+                        <p class="text-muted small mb-0">Chargement des articles depuis Google Sheets...</p>
+                    </div>
+
+                    <div id="manageErrorBox" class="alert alert-warning rounded-4 d-none mb-3"></div>
+
+                    <div id="manageContent" class="d-none">
+                        <div class="mb-3">
+                            <label for="articleSelect" class="form-label fw-bold text-royal small">Articles publiés :</label>
+                            <select id="articleSelect" class="form-select form-select-lg rounded-3 fs-6"></select>
+                        </div>
+
+                        <div id="selectedArticleCard" class="manage-article-card p-3 p-md-4 d-none">
+                            <div class="d-flex flex-column flex-md-row gap-3 align-items-start">
+                                <img id="selectedArticleThumb" src="" alt="Aperçu" class="manage-article-thumb d-none flex-shrink-0">
+                                <div class="flex-grow-1" style="min-width: 0;">
+                                    <div class="d-flex align-items-center gap-2 flex-wrap mb-2" id="selectedArticleMeta"></div>
+                                    <h5 class="fw-bold text-royal mb-1" id="selectedArticleTitle"></h5>
+                                    <p class="small text-muted mb-3" id="selectedArticleDesc"></p>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold" id="btnEditSelected">
+                                            <i class="bi bi-pencil-fill me-1"></i>Modifier cet article
+                                        </button>
+                                        <button type="button" class="btn btn-outline-warning text-dark rounded-pill px-3 fw-bold d-none" id="btnUnpinSelected">
+                                            <i class="bi bi-pin-angle me-1"></i>Désépingler
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger rounded-pill px-4 fw-bold" id="btnDeleteSelected">
+                                            <i class="bi bi-trash-fill me-1"></i>Supprimer
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANNEAU FORMULAIRE (CRÉATION OU ÉDITION) -->
+                <div id="editorPanel">
+                    <div id="editModeBanner" class="alert alert-info rounded-4 d-none align-items-center justify-content-between flex-wrap gap-2 mb-4 shadow-sm">
+                        <div>
+                            <span class="badge bg-primary rounded-pill me-2"><i class="bi bi-pencil-fill me-1"></i>Mode édition</span>
+                            <span class="fw-bold" id="editModeTitle"></span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" id="btnDeleteFromEdit">
+                                <i class="bi bi-trash me-1"></i>Supprimer
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" id="btnCancelEdit">
+                                <i class="bi bi-x-lg me-1"></i>Annuler l'édition
+                            </button>
+                        </div>
+                    </div>
+
                 <form id="newsForm">
 
                     <!-- Ligne 1 : Titre & Catégorie -->
@@ -239,7 +487,7 @@
                     </div>
 
                     <!-- Ligne 2 : Auteur & Date -->
-                    <div class="row g-3 mb-3">
+                    <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <label class="form-label fw-bold text-royal">Auteur / Classe <span
                                     class="text-danger">*</span></label>
@@ -249,29 +497,6 @@
                         <div class="col-md-6">
                             <label class="form-label fw-bold text-royal">Date de l'événement</label>
                             <input type="date" class="form-control rounded-3 py-2" id="date">
-                        </div>
-                    </div>
-
-                    <!-- Ligne 3 : Mot de passe -->
-                    <div class="p-3 bg-light rounded-3 border mb-4">
-                        <div class="row g-2 align-items-center">
-                            <div class="col-md-7 col-sm-12">
-                                <label class="form-label fw-bold text-royal small"><i
-                                        class="bi bi-shield-lock-fill text-primary me-1"></i>Mot de passe de
-                                    rédaction</label>
-                                <div class="input-group">
-                                    <span class="input-group-text bg-white border-end-0"><i
-                                            class="bi bi-lock text-muted"></i></span>
-                                    <input type="password" class="form-control border-start-0" id="secretCode"
-                                        autocomplete="current-password" placeholder="Mot de passe école..." required>
-                                    <button class="btn btn-outline-secondary" type="button" id="togglePasswordBtn"><i
-                                            class="bi bi-eye" id="togglePasswordIcon"></i></button>
-                                </div>
-                            </div>
-                            <div class="col-md-5 col-sm-12 d-flex align-items-end">
-                                <div class="form-text small text-muted mb-1"><i class="bi bi-info-circle me-1"></i>Mot
-                                    de passe mémorisé sur cet appareil.</div>
-                            </div>
                         </div>
                     </div>
 
@@ -410,6 +635,7 @@
                     </div>
 
                 </form>
+                </div> <!-- /#editorPanel -->
             </div>
         </div>
     </main>
@@ -466,10 +692,10 @@
             <div class="modal-content rounded-4 border-0 shadow">
                 <div class="modal-header border-0 pb-0 pt-4 px-4 text-center d-block">
                     <div class="mx-auto mb-2 text-warning display-5"><i class="bi bi-star-fill"></i></div>
-                    <h5 class="modal-title fw-bold text-royal">Mise en avant de l'actualité</h5>
+                    <h5 class="modal-title fw-bold text-royal" id="confirmPublishTitle">Mise en avant de l'actualité</h5>
                 </div>
                 <div class="modal-body px-4 py-3 text-center">
-                    <p class="text-muted small mb-0">Souhaitez-vous publier cet article <strong>« À la une »</strong>
+                    <p class="text-muted small mb-0" id="confirmPublishDesc">Souhaitez-vous publier cet article <strong>« À la une »</strong>
                         ?<br>Il apparaîtra en grand format tout en haut.</p>
                 </div>
                 <div class="modal-footer border-0 p-4 pt-1 d-flex flex-column gap-2">
@@ -484,16 +710,102 @@
         </div>
     </div>
 
+    <!-- Modal Confirmation Suppression -->
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-0 pb-0 pt-4 px-4 text-center d-block">
+                    <div class="mx-auto mb-2 text-danger display-5"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                    <h5 class="modal-title fw-bold text-danger">Supprimer cet article ?</h5>
+                </div>
+                <div class="modal-body px-4 py-3 text-center">
+                    <p class="small mb-2">Vous êtes sur le point de supprimer définitivement :</p>
+                    <p class="fw-bold text-royal mb-2" id="deleteConfirmTitle"></p>
+                    <p class="text-muted small mb-0">Cette action retire l'article du site et du Google Sheet.</p>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-1 d-flex flex-column gap-2">
+                    <button type="button" class="btn btn-danger w-100 rounded-pill fw-bold py-2 shadow-sm"
+                        id="btnConfirmDelete"><i class="bi bi-trash-fill me-1"></i>Oui, supprimer définitivement</button>
+                    <button type="button" class="btn btn-light w-100 rounded-pill py-2 text-muted small"
+                        data-bs-dismiss="modal">Annuler</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Zoom Photo (Lightbox) -->
     <div class="modal fade" id="photoZoomModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content rounded-4 border-0 shadow-lg bg-dark text-white overflow-hidden">
                 <div class="modal-header border-0 pb-0 pt-3 px-3">
                     <h6 class="modal-title text-white small" id="photoZoomTitle"><i class="bi bi-image me-2"></i>Aperçu de la photo</h6>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    <div class="d-flex align-items-center gap-2 ms-auto">
+                        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 d-none" id="btnZoomToBlur">
+                            <i class="bi bi-eye-slash me-1"></i>Flouter des visages
+                        </button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
                 </div>
                 <div class="modal-body p-3 text-center">
                     <img id="photoZoomImg" src="" alt="Agrandissement photo" class="img-fluid rounded-3 shadow" style="max-height: 75vh; object-fit: contain;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Floutage Manuel de Visages -->
+    <div class="modal fade" id="photoBlurModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
+            <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                <div class="modal-header border-0 pb-2 pt-3 px-4 bg-light">
+                    <div>
+                        <h5 class="modal-title fw-bold text-royal mb-0" id="photoBlurTitle">
+                            <i class="bi bi-eye-slash-fill text-primary me-2"></i>Flouter des visages
+                        </h5>
+                        <p class="small text-muted mb-0">Passez la souris ou le doigt directement sur les visages à masquer.</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="px-4 py-2 border-top border-bottom bg-white d-flex flex-wrap align-items-center gap-3">
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Style de masquage">
+                        <input type="radio" class="btn-check" name="blurStyle" id="blurStyleSoft" value="blur" checked>
+                        <label class="btn btn-outline-primary fw-semibold" for="blurStyleSoft"><i class="bi bi-droplet-half me-1"></i>Flou doux</label>
+                        <input type="radio" class="btn-check" name="blurStyle" id="blurStylePixel" value="pixel">
+                        <label class="btn btn-outline-primary fw-semibold" for="blurStylePixel"><i class="bi bi-grid-3x3 me-1"></i>Pixellisé</label>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="blurBrushSize" class="small fw-bold text-royal mb-0">Pinceau :</label>
+                        <input type="range" class="form-range blur-range" id="blurBrushSize" min="18" max="110" value="48" style="width: 115px;">
+                        <span id="blurBrushSizeVal" class="badge bg-primary-subtle text-primary rounded-pill" style="min-width: 44px;">33%</span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="blurIntensity" class="small fw-bold text-royal mb-0">Intensité :</label>
+                        <input type="range" class="form-range blur-range" id="blurIntensity" min="6" max="24" value="14" style="width: 110px;">
+                        <span id="blurIntensityVal" class="badge bg-primary-subtle text-primary rounded-pill" style="min-width: 44px;">44%</span>
+                    </div>
+
+                    <div class="ms-auto d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" id="btnBlurUndo" disabled>
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>Annuler trait
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" id="btnBlurReset">
+                            <i class="bi bi-arrow-repeat me-1"></i>Réinitialiser
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-body p-3 text-center bg-dark d-flex align-items-center justify-content-center" style="min-height: 280px;">
+                    <div id="blurCanvasWrap">
+                        <canvas id="blurCanvas"></canvas>
+                        <div id="blurBrushCursor"></div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 px-4 py-3 bg-light justify-content-between">
+                    <button type="button" class="btn btn-light border rounded-pill px-4" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" id="btnApplyBlur">
+                        <i class="bi bi-check2-circle me-1"></i>Appliquer le floutage
+                    </button>
                 </div>
             </div>
         </div>
@@ -516,7 +828,7 @@
     <script src="assets/js/theme.js"></script>
 
     <script>
-        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzo7mSBxneHWSR1qi0Tgme_0HYDiy8o6oyCcGTeM0yzF_gxPEWbGXEWv6jLUFu1xD72tw/exec';
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz1YvqUQICneWrNg4AMJSNqhi-pPCTsKWqLIyZD9xYbjB7RvglF42fyAw3SJRY6RTTopQ/exec';
         document.getElementById('date').valueAsDate = new Date();
 
         const fullColorPalette = ['#000000', '#e60000', '#ff9900', '#008a00', '#0066cc', '#9933ff', '#ffffff', '#facccc', '#ffebcc', '#cce8cc', '#cce0f5', '#ebd6ff', '#bbbbbb', '#f06666', '#ffc266', '#66b966', '#66a3e0', '#c285ff', '#888888', '#a10000', '#b26b00', '#006100', '#0047b2', '#6b24b2', '#444444', '#5c0000', '#663d00', '#003700', '#002966', '#3d1466', '#00A8E8', '#003459'];
@@ -653,6 +965,31 @@
             return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
         }
 
+        function isAuthError(res) {
+            return Boolean(res && res.success === false && /acc[eè]s refus/i.test(res.message || ''));
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function buildSummary(plainText, maxLen = 150) {
+            const clean = (plainText || '').replace(/\s+/g, ' ').trim();
+            if (!clean) return '';
+            return clean.length > maxLen ? clean.substring(0, maxLen).trimEnd() + '...' : clean;
+        }
+
+        function extractDriveId(url) {
+            if (!url || typeof url !== 'string') return null;
+            const m = url.match(/(?:[?&]id=|\/d\/)([\w-]{20,})/);
+            return m ? m[1] : null;
+        }
+
+        function normalizeDriveDisplayUrl(url) {
+            const id = extractDriveId(url);
+            return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w1200` : url;
+        }
+
         async function postToScript(payload) {
             const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
             const text = await res.text();
@@ -666,19 +1003,21 @@
                 if (file.size > 26 * 1024 * 1024) throw new Error(`Fichier trop lourd (max 25Mo)`);
                 payload = { action: 'uploadVideo', uploadId, videoBase64: await readFileAsBase64(file), videoName: file.name, videoType: file.type || 'video/mp4', secretCode: pwd };
             } else {
-                const b64 = await compressImage(file);
+                const b64 = (file && file._precompressedDataUrl) ? file._precompressedDataUrl : await compressImage(file);
                 payload = { action: 'uploadImage', uploadId, imageBase64: b64.split(',')[1], imageName: file.name.replace(/\.[^/.]+$/, '') + '.jpg', imageType: 'image/jpeg', secretCode: pwd };
             }
             const data = await postToScript(payload);
-            if (data.success === false && /acc[eè]s refus/i.test(data.message)) { const e = new Error('Mot de passe refusé'); e.auth = true; throw e; }
+            if (isAuthError(data)) { const e = new Error('Mot de passe refusé'); e.auth = true; throw e; }
             if (!data.success || !data.url) throw new Error(data.message || 'Erreur Drive');
             return data.url;
         }
 
-        // --- GESTION ZONE PHOTOS (Prévisualisation instantanée, Zoom & Réagencement) ---
+        // --- GESTION ZONE PHOTOS (Prévisualisation instantanée, Floutage, Zoom & Réagencement) ---
         const photosInput = document.getElementById('photosInput');
         const photoZoomModalEl = document.getElementById('photoZoomModal');
         const photoZoomModal = photoZoomModalEl ? new bootstrap.Modal(photoZoomModalEl) : null;
+        const photoBlurModalEl = document.getElementById('photoBlurModal');
+        const photoBlurModal = photoBlurModalEl ? new bootstrap.Modal(photoBlurModalEl) : null;
 
         window.handlePhotosDrop = function (e) {
             e.preventDefault();
@@ -707,6 +1046,8 @@
                         id: 'photo_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
                         file: f,
                         thumb: thumb,
+                        originalThumb: thumb,
+                        isBlurred: false,
                         url: null,
                         name: f.name
                     });
@@ -738,7 +1079,11 @@
                 card.className = 'photo-card';
                 card.innerHTML = `
                     ${isFirst ? '<span class="badge bg-warning text-dark photo-cover-badge shadow-sm"><i class="bi bi-star-fill me-1"></i>Vignette</span>' : ''}
-                    <img src="${p.thumb}" alt="${p.name || 'Photo'}" title="Cliquer pour agrandir" onclick="zoomPhoto(${idx})">
+                    ${p.isBlurred ? '<span class="badge bg-info text-dark photo-blur-badge shadow-sm" title="Visages floutés"><i class="bi bi-eye-slash-fill"></i></span>' : ''}
+                    <img src="${p.thumb}" alt="${escapeHtml(p.name || 'Photo')}" title="Cliquer pour agrandir" onclick="zoomPhoto(${idx})">
+                    <button type="button" class="btn btn-sm ${p.isExisting ? 'btn-outline-secondary' : 'btn-outline-primary'} w-100 mt-1 py-0 fw-semibold" style="font-size: 0.72rem;" onclick="openBlurModal(${idx})" title="${p.isExisting ? 'Photo déjà en ligne sur Drive' : 'Flouter des visages sur cette photo'}">
+                        <i class="bi bi-eye-slash me-1"></i>${p.isBlurred ? 'Retoucher flou' : 'Flouter'}
+                    </button>
                     <div class="photo-card-actions">
                         <button type="button" class="btn btn-light border text-royal" onclick="movePhoto(${idx}, -1)" ${isFirst ? 'disabled' : ''} title="Déplacer vers la gauche">◀</button>
                         <button type="button" class="btn btn-light border text-primary" onclick="zoomPhoto(${idx})" title="Agrandir"><i class="bi bi-zoom-in"></i></button>
@@ -751,15 +1096,318 @@
             });
         }
 
+        let currentZoomIdx = -1;
         window.zoomPhoto = function (idx) {
             if (!uploadedPhotosUrls[idx]) return;
+            currentZoomIdx = idx;
             const p = uploadedPhotosUrls[idx];
             const imgEl = document.getElementById('photoZoomImg');
             const titleEl = document.getElementById('photoZoomTitle');
+            const blurBtn = document.getElementById('btnZoomToBlur');
             if (imgEl) imgEl.src = p.thumb;
-            if (titleEl) titleEl.innerHTML = `<i class="bi bi-image me-2"></i>${p.name || 'Photo ' + (idx + 1)} ${idx === 0 ? '(Vignette de couverture)' : ''}`;
+            if (titleEl) titleEl.innerHTML = `<i class="bi bi-image me-2"></i>${escapeHtml(p.name || 'Photo ' + (idx + 1))} ${idx === 0 ? '(Vignette de couverture)' : ''}`;
+            if (blurBtn) {
+                if (!p.isExisting) blurBtn.classList.remove('d-none');
+                else blurBtn.classList.add('d-none');
+            }
             if (photoZoomModal) photoZoomModal.show();
         };
+
+        document.getElementById('btnZoomToBlur').addEventListener('click', () => {
+            if (currentZoomIdx < 0) return;
+            if (photoZoomModal) photoZoomModal.hide();
+            setTimeout(() => openBlurModal(currentZoomIdx), 200);
+        });
+
+        // --- OUTIL DE FLOUTAGE MANUEL SUR CANVAS ---
+        const blurCanvas = document.getElementById('blurCanvas');
+        const blurCtx = blurCanvas.getContext('2d', { willReadFrequently: true });
+        const blurBrushCursor = document.getElementById('blurBrushCursor');
+        const blurState = {
+            photoIdx: -1,
+            originalCanvas: null,
+            maskedCanvas: null,
+            history: [],
+            isBlurred: false,
+            drawing: false,
+            lastPt: null
+        };
+
+        function buildMaskedSourceCanvas(srcCanvas, style, intensity) {
+            const w = srcCanvas.width;
+            const h = srcCanvas.height;
+            const out = document.createElement('canvas');
+            out.width = w;
+            out.height = h;
+            const octx = out.getContext('2d');
+
+            if (style === 'pixel') {
+                const block = Math.max(8, Math.round(intensity * 1.4));
+                const sw = Math.max(1, Math.round(w / block));
+                const sh = Math.max(1, Math.round(h / block));
+                const tmp = document.createElement('canvas');
+                tmp.width = sw;
+                tmp.height = sh;
+                const tctx = tmp.getContext('2d');
+                tctx.imageSmoothingEnabled = true;
+                tctx.drawImage(srcCanvas, 0, 0, sw, sh);
+
+                octx.imageSmoothingEnabled = false;
+                octx.drawImage(tmp, 0, 0, sw, sh, 0, 0, w, h);
+                return out;
+            }
+
+            // Flou doux multi-passes (100 % compatible Safari iOS/Mac, Chrome, Firefox)
+            const factor = Math.max(6, Math.round(intensity * 1.6));
+            const sw1 = Math.max(2, Math.round(w / factor));
+            const sh1 = Math.max(2, Math.round(h / factor));
+            const tmp1 = document.createElement('canvas');
+            tmp1.width = sw1;
+            tmp1.height = sh1;
+            const t1 = tmp1.getContext('2d');
+            t1.imageSmoothingEnabled = true;
+            t1.imageSmoothingQuality = 'high';
+            t1.drawImage(srcCanvas, 0, 0, sw1, sh1);
+
+            const sw2 = Math.max(2, Math.round(sw1 * 0.75));
+            const sh2 = Math.max(2, Math.round(sh1 * 0.75));
+            const tmp2 = document.createElement('canvas');
+            tmp2.width = sw2;
+            tmp2.height = sh2;
+            const t2 = tmp2.getContext('2d');
+            t2.imageSmoothingEnabled = true;
+            t2.imageSmoothingQuality = 'high';
+            t2.drawImage(tmp1, 0, 0, sw2, sh2);
+
+            octx.imageSmoothingEnabled = true;
+            octx.imageSmoothingQuality = 'high';
+            octx.drawImage(tmp2, 0, 0, sw2, sh2, 0, 0, w, h);
+            return out;
+        }
+
+        function refreshMaskedSource() {
+            if (!blurState.originalCanvas) return;
+            const style = document.querySelector('input[name="blurStyle"]:checked')?.value || 'blur';
+            const intensity = parseInt(document.getElementById('blurIntensity').value, 10) || 14;
+            blurState.maskedCanvas = buildMaskedSourceCanvas(blurState.originalCanvas, style, intensity);
+        }
+
+        function updateUndoBtn() {
+            document.getElementById('btnBlurUndo').disabled = blurState.history.length === 0;
+        }
+
+        function getBrushRadiusInCanvasPx() {
+            const sliderVal = parseInt(document.getElementById('blurBrushSize').value, 10) || 48;
+            const maxDim = Math.max(blurCanvas.width || 1000, blurCanvas.height || 1000);
+            return Math.max(8, Math.round(sliderVal * (maxDim / 1000)));
+        }
+
+        function getCanvasCoords(e) {
+            const rect = blurCanvas.getBoundingClientRect();
+            const scaleX = blurCanvas.width / (rect.width || 1);
+            const scaleY = blurCanvas.height / (rect.height || 1);
+            return {
+                x: (e.clientX - rect.left) * scaleX,
+                y: (e.clientY - rect.top) * scaleY,
+                cssX: e.clientX - rect.left,
+                cssY: e.clientY - rect.top,
+                scaleX: scaleX
+            };
+        }
+
+        function stampBlurAt(cx, cy, r) {
+            if (!blurState.maskedCanvas) return;
+            blurCtx.save();
+            blurCtx.beginPath();
+            blurCtx.arc(cx, cy, r, 0, Math.PI * 2);
+            blurCtx.clip();
+            blurCtx.drawImage(blurState.maskedCanvas, 0, 0);
+            blurCtx.restore();
+        }
+
+        function paintStrokeSegment(fromPt, toPt) {
+            const r = getBrushRadiusInCanvasPx();
+            const dx = toPt.x - fromPt.x;
+            const dy = toPt.y - fromPt.y;
+            const dist = Math.hypot(dx, dy);
+            const step = Math.max(4, r * 0.3);
+            const steps = Math.max(1, Math.ceil(dist / step));
+            for (let i = 0; i <= steps; i++) {
+                const t = i / steps;
+                stampBlurAt(fromPt.x + dx * t, fromPt.y + dy * t, r);
+            }
+        }
+
+        function updateBrushCursor(e) {
+            if (e.pointerType === 'touch') {
+                blurBrushCursor.style.display = 'none';
+                return;
+            }
+            const pt = getCanvasCoords(e);
+            const rCss = getBrushRadiusInCanvasPx() / (pt.scaleX || 1);
+            const diam = Math.max(10, Math.round(rCss * 2));
+            blurBrushCursor.style.width = diam + 'px';
+            blurBrushCursor.style.height = diam + 'px';
+            blurBrushCursor.style.left = pt.cssX + 'px';
+            blurBrushCursor.style.top = pt.cssY + 'px';
+            blurBrushCursor.style.display = 'block';
+        }
+
+        blurCanvas.addEventListener('pointerdown', e => {
+            if (blurState.photoIdx < 0) return;
+            e.preventDefault();
+            blurCanvas.setPointerCapture(e.pointerId);
+            if (blurState.history.length >= 15) blurState.history.shift();
+            blurState.history.push({
+                imageData: blurCtx.getImageData(0, 0, blurCanvas.width, blurCanvas.height),
+                wasBlurred: blurState.isBlurred
+            });
+            blurState.isBlurred = true;
+            updateUndoBtn();
+
+            blurState.drawing = true;
+            const pt = getCanvasCoords(e);
+            blurState.lastPt = pt;
+            stampBlurAt(pt.x, pt.y, getBrushRadiusInCanvasPx());
+            updateBrushCursor(e);
+        });
+
+        blurCanvas.addEventListener('pointermove', e => {
+            updateBrushCursor(e);
+            if (!blurState.drawing || !blurState.lastPt) return;
+            e.preventDefault();
+            const pt = getCanvasCoords(e);
+            paintStrokeSegment(blurState.lastPt, pt);
+            blurState.lastPt = pt;
+        });
+
+        function stopBlurDrawing() {
+            blurState.drawing = false;
+            blurState.lastPt = null;
+        }
+        blurCanvas.addEventListener('pointerup', stopBlurDrawing);
+        blurCanvas.addEventListener('pointercancel', stopBlurDrawing);
+        blurCanvas.addEventListener('pointerleave', () => { blurBrushCursor.style.display = 'none'; });
+
+        function updateBlurRangeUI(inputEl, badgeEl) {
+            if (!inputEl) return;
+            const min = Number(inputEl.min || 0);
+            const max = Number(inputEl.max || 100);
+            const val = Number(inputEl.value || 0);
+            const pct = max > min ? Math.round(((val - min) / (max - min)) * 100) : 0;
+            inputEl.style.setProperty('--range-pct', pct + '%');
+            if (badgeEl) badgeEl.textContent = pct + '%';
+        }
+
+        const blurBrushSizeInput = document.getElementById('blurBrushSize');
+        const blurBrushSizeVal = document.getElementById('blurBrushSizeVal');
+        const blurIntensityInput = document.getElementById('blurIntensity');
+        const blurIntensityVal = document.getElementById('blurIntensityVal');
+
+        blurBrushSizeInput.addEventListener('input', () => updateBlurRangeUI(blurBrushSizeInput, blurBrushSizeVal));
+        blurIntensityInput.addEventListener('input', () => {
+            updateBlurRangeUI(blurIntensityInput, blurIntensityVal);
+            refreshMaskedSource();
+        });
+        updateBlurRangeUI(blurBrushSizeInput, blurBrushSizeVal);
+        updateBlurRangeUI(blurIntensityInput, blurIntensityVal);
+
+        document.getElementById('blurStyleSoft').addEventListener('change', refreshMaskedSource);
+        document.getElementById('blurStylePixel').addEventListener('change', refreshMaskedSource);
+
+        document.getElementById('btnBlurUndo').addEventListener('click', () => {
+            if (blurState.history.length === 0) return;
+            const prev = blurState.history.pop();
+            blurCtx.putImageData(prev.imageData, 0, 0);
+            blurState.isBlurred = prev.wasBlurred;
+            updateUndoBtn();
+        });
+
+        document.getElementById('btnBlurReset').addEventListener('click', () => {
+            if (!blurState.originalCanvas) return;
+            if (blurState.history.length >= 15) blurState.history.shift();
+            blurState.history.push({
+                imageData: blurCtx.getImageData(0, 0, blurCanvas.width, blurCanvas.height),
+                wasBlurred: blurState.isBlurred
+            });
+            blurCtx.drawImage(blurState.originalCanvas, 0, 0);
+            blurState.isBlurred = false;
+            updateUndoBtn();
+        });
+
+        function loadImageElement(src) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = reject;
+                img.src = src;
+            });
+        }
+
+        window.openBlurModal = async function (idx) {
+            const p = uploadedPhotosUrls[idx];
+            if (!p) return;
+            if (p.isExisting) {
+                alert("Cette photo est déjà en ligne sur Google Drive. Pour la flouter, supprimez-la de l'article puis ré-importez le fichier depuis votre appareil.");
+                return;
+            }
+
+            try {
+                const currentImg = await loadImageElement(p.thumb);
+                const origImg = await loadImageElement(p.originalThumb || p.thumb);
+
+                blurState.photoIdx = idx;
+                blurState.history = [];
+                blurState.isBlurred = Boolean(p.isBlurred);
+                updateUndoBtn();
+
+                blurCanvas.width = currentImg.width;
+                blurCanvas.height = currentImg.height;
+                blurCtx.drawImage(currentImg, 0, 0);
+
+                const origCanvas = document.createElement('canvas');
+                origCanvas.width = origImg.width;
+                origCanvas.height = origImg.height;
+                origCanvas.getContext('2d').drawImage(origImg, 0, 0);
+                blurState.originalCanvas = origCanvas;
+
+                refreshMaskedSource();
+                document.getElementById('photoBlurTitle').innerHTML = `<i class="bi bi-eye-slash-fill text-primary me-2"></i>Flouter des visages — ${escapeHtml(p.name || 'Photo ' + (idx + 1))}`;
+                if (photoBlurModal) photoBlurModal.show();
+            } catch (err) {
+                console.error("Erreur ouverture outil de floutage :", err);
+                alert("Impossible de charger cette photo dans l'outil de floutage.");
+            }
+        };
+
+        document.getElementById('btnApplyBlur').addEventListener('click', () => {
+            const idx = blurState.photoIdx;
+            const p = uploadedPhotosUrls[idx];
+            if (!p) return;
+
+            const oldThumb = p.thumb;
+            const newDataUrl = blurCanvas.toDataURL('image/jpeg', 0.85);
+            const isBlurredNow = blurState.isBlurred;
+
+            blurCanvas.toBlob(blob => {
+                const safeName = (p.name || 'photo.jpg').replace(/\.[^/.]+$/, '') + '.jpg';
+                const newFile = blob ? new File([blob], safeName, { type: 'image/jpeg' }) : p.file;
+                if (newFile) newFile._precompressedDataUrl = newDataUrl;
+
+                p.file = newFile;
+                p.thumb = newDataUrl;
+                p.url = null;
+                p.isBlurred = isBlurredNow;
+
+                if (oldThumb && oldThumb !== newDataUrl && quill.root.innerHTML.includes(oldThumb)) {
+                    quill.root.innerHTML = quill.root.innerHTML.split(oldThumb).join(newDataUrl);
+                }
+
+                renderPhotosGrid();
+                updatePreview();
+                if (photoBlurModal) photoBlurModal.hide();
+            }, 'image/jpeg', 0.85);
+        });
 
         window.movePhoto = function (idx, dir) {
             const targetIdx = idx + dir;
@@ -830,8 +1478,8 @@
         function updatePreview() {
             const cat = document.getElementById('categorie').value;
             document.getElementById('previewTitle').textContent = document.getElementById('titre').value || "Titre de votre actualité";
-            const pt = quill.getText().trim();
-            document.getElementById('previewDesc').textContent = pt.length > 0 ? pt.substring(0, 150) + '...' : 'Le résumé sera généré automatiquement...';
+            const summary = buildSummary(quill.getText());
+            document.getElementById('previewDesc').textContent = summary || 'Le résumé sera généré automatiquement...';
 
             const badgeEl = document.getElementById('previewBadge');
             if (badgeEl) badgeEl.textContent = cat;
@@ -840,26 +1488,469 @@
 
             const box = document.getElementById('previewImgBox');
             if (uploadedPhotosUrls.length > 0) {
-                box.innerHTML = `<img src="${uploadedPhotosUrls[0].thumb}"><div class="position-absolute top-0 start-0 m-2"><span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 shadow-sm" id="previewBadge">${cat}</span></div>`;
+                box.innerHTML = `<img src="${uploadedPhotosUrls[0].thumb}"><div class="position-absolute top-0 start-0 m-2"><span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 shadow-sm" id="previewBadge">${escapeHtml(cat)}</span></div>`;
             } else {
-                box.innerHTML = `<i class="bi bi-image display-4 text-muted opacity-50"></i><div class="position-absolute top-0 start-0 m-2"><span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 shadow-sm" id="previewBadge">${cat}</span></div>`;
+                box.innerHTML = `<i class="bi bi-image display-4 text-muted opacity-50"></i><div class="position-absolute top-0 start-0 m-2"><span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 shadow-sm" id="previewBadge">${escapeHtml(cat)}</span></div>`;
             }
         }
         ['titre', 'categorie', 'auteur'].forEach(id => document.getElementById(id).addEventListener('input', updatePreview));
         quill.on('text-change', updatePreview);
 
         // ============================================================
-        // PUBLICATION FINALE
+        // GESTION DES ARTICLES EN LIGNE (LISTE / ÉDITION / SUPPRESSION / DÉSÉPINGLAGE)
+        // ============================================================
+        let articlesCache = [];
+        let articlesLoadedOnce = false;
+        let editingArticle = null;
+        let pendingDeleteTarget = null;
+
+        const tabCreateBtn = document.getElementById('tabCreateBtn');
+        const tabManageBtn = document.getElementById('tabManageBtn');
+        const editorPanel = document.getElementById('editorPanel');
+        const managePanel = document.getElementById('managePanel');
+        const articleSelect = document.getElementById('articleSelect');
+        const confirmDeleteModal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+
+        function switchTab(mode) {
+            if (mode === 'manage') {
+                tabManageBtn.classList.add('active');
+                tabCreateBtn.classList.remove('active');
+                managePanel.classList.remove('d-none');
+                editorPanel.classList.add('d-none');
+                if (!articlesLoadedOnce) loadArticlesList();
+            } else {
+                tabCreateBtn.classList.add('active');
+                tabManageBtn.classList.remove('active');
+                editorPanel.classList.remove('d-none');
+                managePanel.classList.add('d-none');
+            }
+        }
+
+        tabCreateBtn.addEventListener('click', () => switchTab('create'));
+        tabManageBtn.addEventListener('click', () => switchTab('manage'));
+        document.getElementById('btnRefreshArticles').addEventListener('click', () => loadArticlesList());
+
+        function showAlert(type, htmlContent) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.className = `alert alert-${type} rounded-4 mb-4 shadow-sm`;
+            alertBox.innerHTML = htmlContent;
+            window.scrollTo({ top: Math.max(0, alertBox.offsetTop - 80), behavior: 'smooth' });
+        }
+
+        async function loadArticlesList() {
+            const pwd = secretCodeInput.value.trim();
+            const loadingEl = document.getElementById('manageLoading');
+            const errEl = document.getElementById('manageErrorBox');
+            const contentEl = document.getElementById('manageContent');
+            const pinnedBox = document.getElementById('pinnedBannerBox');
+
+            errEl.classList.add('d-none');
+            if (!pwd) {
+                contentEl.classList.add('d-none');
+                pinnedBox.innerHTML = '';
+                errEl.textContent = '🔒 Saisissez d\'abord le mot de passe de rédaction ci-dessus, puis cliquez sur « Actualiser la liste ».';
+                errEl.classList.remove('d-none');
+                secretCodeInput.focus();
+                return;
+            }
+
+            loadingEl.classList.remove('d-none');
+            contentEl.classList.add('d-none');
+
+            try {
+                const res = await postToScript({ action: 'list', secretCode: pwd });
+                if (res.success === false) {
+                    if (isAuthError(res)) forgetPassword();
+                    throw new Error(res.message || 'Impossible de charger les articles.');
+                }
+
+                rememberPassword(pwd);
+                articlesCache = Array.isArray(res.articles) ? res.articles : [];
+                articlesLoadedOnce = true;
+
+                const countBadge = document.getElementById('articlesCountBadge');
+                countBadge.textContent = articlesCache.length;
+                countBadge.classList.remove('d-none');
+
+                renderPinnedBanner();
+                renderArticlesDropdown();
+            } catch (err) {
+                errEl.textContent = '❌ ' + err.message;
+                errEl.classList.remove('d-none');
+            } finally {
+                loadingEl.classList.add('d-none');
+            }
+        }
+
+        function renderPinnedBanner() {
+            const pinnedBox = document.getElementById('pinnedBannerBox');
+            const pinnedArticles = articlesCache.filter(a => a.isPinned);
+
+            if (pinnedArticles.length === 0) {
+                pinnedBox.innerHTML = `
+                    <div class="alert alert-light border rounded-4 py-2 px-3 small text-muted mb-0 d-flex align-items-center justify-content-between">
+                        <span><i class="bi bi-pin-angle me-2"></i>Aucun article n'est actuellement épinglé <strong>« À la une »</strong>.</span>
+                    </div>`;
+                return;
+            }
+
+            const mainPinned = pinnedArticles[0];
+            const extraCount = pinnedArticles.length - 1;
+            pinnedBox.innerHTML = `
+                <div class="alert alert-warning border-warning-subtle rounded-4 shadow-sm mb-0 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <div>
+                        <div class="fw-bold text-dark"><i class="bi bi-star-fill text-warning me-2"></i>Article actuellement « À la une » :</div>
+                        <div class="small text-dark mt-1">
+                            <strong>${escapeHtml(mainPinned.titre)}</strong>
+                            ${mainPinned.date ? `<span class="text-muted"> (${escapeHtml(mainPinned.date)})</span>` : ''}
+                            ${extraCount > 0 ? `<span class="badge bg-dark-subtle text-dark ms-2">+${extraCount} autre(s) ancien(s) épinglé(s)</span>` : ''}
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-dark btn-sm rounded-pill px-3 fw-bold" id="btnUnpinAllFeatured">
+                        <i class="bi bi-pin-angle me-1"></i>Retirer de la une (aucun article épinglé)
+                    </button>
+                </div>`;
+
+            document.getElementById('btnUnpinAllFeatured').addEventListener('click', () => handleUnpin());
+        }
+
+        function renderArticlesDropdown() {
+            const contentEl = document.getElementById('manageContent');
+            const selectedCard = document.getElementById('selectedArticleCard');
+            const errEl = document.getElementById('manageErrorBox');
+
+            if (articlesCache.length === 0) {
+                contentEl.classList.add('d-none');
+                selectedCard.classList.add('d-none');
+                errEl.textContent = 'Aucun article publié dans le Google Sheet pour le moment.';
+                errEl.classList.remove('d-none');
+                return;
+            }
+
+            articleSelect.innerHTML = articlesCache.map((a, idx) => {
+                const pinMark = a.isPinned ? '📌 [À LA UNE] ' : '';
+                const datePart = a.date ? `[${a.date}] ` : '';
+                const catPart = a.categorie ? ` — ${a.categorie}` : '';
+                return `<option value="${idx}">${escapeHtml(pinMark + datePart + a.titre + catPart)}</option>`;
+            }).join('');
+
+            contentEl.classList.remove('d-none');
+            renderSelectedArticleDetails();
+        }
+
+        function renderSelectedArticleDetails() {
+            const idx = parseInt(articleSelect.value, 10);
+            const article = articlesCache[idx];
+            const card = document.getElementById('selectedArticleCard');
+            if (!article) {
+                card.classList.add('d-none');
+                return;
+            }
+
+            const thumbEl = document.getElementById('selectedArticleThumb');
+            const firstImg = getFirstArticleImage(article);
+            if (firstImg) {
+                thumbEl.src = normalizeDriveDisplayUrl(firstImg);
+                thumbEl.classList.remove('d-none');
+            } else {
+                thumbEl.src = '';
+                thumbEl.classList.add('d-none');
+            }
+
+            const metaEl = document.getElementById('selectedArticleMeta');
+            metaEl.innerHTML = `
+                ${article.isPinned ? '<span class="badge bg-warning text-dark rounded-pill"><i class="bi bi-pin-angle-fill me-1"></i>À la une</span>' : ''}
+                <span class="badge bg-primary-subtle text-primary rounded-pill">${escapeHtml(article.categorie || 'Vie de classe')}</span>
+                ${article.date ? `<span class="text-muted small"><i class="bi bi-calendar3 me-1"></i>${escapeHtml(article.date)}</span>` : ''}
+                ${article.auteur ? `<span class="text-muted small"><i class="bi bi-person me-1"></i>${escapeHtml(article.auteur)}</span>` : ''}
+                ${article.video ? '<span class="badge bg-info-subtle text-info-emphasis rounded-pill"><i class="bi bi-camera-video me-1"></i>Vidéo</span>' : ''}
+            `;
+
+            document.getElementById('selectedArticleTitle').textContent = article.titre;
+            const plainDesc = (article.description || '').trim() || buildSummary((article.contenu || '').replace(/<[^>]*>?/gm, ''));
+            document.getElementById('selectedArticleDesc').textContent = plainDesc || '(Aucun texte)';
+
+            const unpinBtn = document.getElementById('btnUnpinSelected');
+            if (article.isPinned) unpinBtn.classList.remove('d-none');
+            else unpinBtn.classList.add('d-none');
+
+            card.classList.remove('d-none');
+        }
+
+        function getFirstArticleImage(article) {
+            if (article.image && article.image.trim()) return article.image.trim();
+            if (article.contenu) {
+                const m = article.contenu.match(/<img[^>]+src=["']([^"']+)["']/i);
+                if (m && m[1]) return m[1];
+            }
+            return '';
+        }
+
+        articleSelect.addEventListener('change', renderSelectedArticleDetails);
+
+        document.getElementById('btnEditSelected').addEventListener('click', () => {
+            const article = articlesCache[parseInt(articleSelect.value, 10)];
+            if (article) enterEditMode(article);
+        });
+
+        document.getElementById('btnUnpinSelected').addEventListener('click', () => {
+            const article = articlesCache[parseInt(articleSelect.value, 10)];
+            if (article) handleUnpin(article);
+        });
+
+        document.getElementById('btnDeleteSelected').addEventListener('click', () => {
+            const article = articlesCache[parseInt(articleSelect.value, 10)];
+            if (article) openDeleteConfirm(article);
+        });
+
+        document.getElementById('btnDeleteFromEdit').addEventListener('click', () => {
+            if (editingArticle) {
+                openDeleteConfirm({ rowIndex: editingArticle.rowIndex, titre: editingArticle.originalTitle });
+            }
+        });
+
+        document.getElementById('btnCancelEdit').addEventListener('click', () => {
+            exitEditMode(true);
+        });
+
+        function extractPhotosAndCleanHtml(imageField, rawContenu) {
+            const photos = [];
+            const seenKeys = new Set();
+
+            const addPhotoUrl = (rawUrl) => {
+                const clean = (rawUrl || '').trim();
+                if (!clean) return;
+                const key = extractDriveId(clean) || clean;
+                if (seenKeys.has(key)) return;
+                seenKeys.add(key);
+                photos.push({
+                    id: 'existing_' + photos.length + '_' + Math.random().toString(36).slice(2, 6),
+                    file: null,
+                    thumb: normalizeDriveDisplayUrl(clean),
+                    url: clean,
+                    name: 'Photo #' + (photos.length + 1),
+                    isExisting: true
+                });
+            };
+
+            addPhotoUrl(imageField);
+
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = rawContenu || '';
+            tempDiv.querySelectorAll('img').forEach(img => {
+                addPhotoUrl(img.getAttribute('src'));
+            });
+
+            // Retire uniquement les blocs <p><img></p> ajoutés en fin d'article pour le carrousel
+            while (tempDiv.lastElementChild) {
+                const last = tempDiv.lastElementChild;
+                const hasText = last.textContent.trim().length > 0;
+                const hasImg = last.querySelector('img') !== null;
+                const isEmptyP = last.tagName === 'P' && !hasText && !hasImg;
+                const isImageOnlyP = last.tagName === 'P' && !hasText && hasImg;
+                if (isImageOnlyP || isEmptyP) {
+                    last.remove();
+                } else {
+                    break;
+                }
+            }
+
+            return { photos, cleanedHtml: tempDiv.innerHTML };
+        }
+
+        function enterEditMode(article) {
+            const { photos, cleanedHtml } = extractPhotosAndCleanHtml(article.image, article.contenu);
+
+            editingArticle = {
+                rowIndex: article.rowIndex,
+                originalTitle: article.titre,
+                isPinned: Boolean(article.isPinned),
+                originalUrls: photos.map(p => p.url)
+            };
+
+            document.getElementById('titre').value = article.titre || '';
+
+            const catSelect = document.getElementById('categorie');
+            const targetCat = article.categorie || 'Vie de classe';
+            if (!Array.from(catSelect.options).some(o => o.value === targetCat)) {
+                const opt = new Option(targetCat, targetCat);
+                catSelect.add(opt);
+            }
+            catSelect.value = targetCat;
+
+            document.getElementById('auteur').value = article.auteur || '';
+            if (article.dateIso) {
+                document.getElementById('date').value = article.dateIso;
+            } else {
+                document.getElementById('date').valueAsDate = new Date();
+            }
+
+            const videoInput = document.getElementById('videoLinkInput');
+            videoInput.value = article.video || '';
+            videoInput.readOnly = false;
+            videoInput.classList.remove('bg-success-subtle', 'text-success', 'fw-bold');
+            checkVideoLink();
+
+            quill.setContents([]);
+            if (cleanedHtml.trim()) {
+                quill.clipboard.dangerouslyPasteHTML(cleanedHtml);
+            }
+
+            uploadedPhotosUrls = photos;
+            renderPhotosGrid();
+            updatePreview();
+
+            document.getElementById('editModeTitle').textContent = article.titre;
+            const banner = document.getElementById('editModeBanner');
+            banner.classList.remove('d-none');
+            banner.classList.add('d-flex');
+
+            document.getElementById('submitBtn').innerHTML = '<i class="bi bi-check2-circle me-2"></i>Enregistrer les modifications';
+            switchTab('create');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function exitEditMode(resetForm = true) {
+            editingArticle = null;
+            const banner = document.getElementById('editModeBanner');
+            banner.classList.add('d-none');
+            banner.classList.remove('d-flex');
+            document.getElementById('submitBtn').innerHTML = '<i class="bi bi-send-fill me-2"></i>Publier l\'article';
+
+            if (resetForm) {
+                document.getElementById('newsForm').reset();
+                document.getElementById('date').valueAsDate = new Date();
+                quill.setContents([]);
+                uploadedPhotosUrls = [];
+                renderPhotosGrid();
+                removeVideo();
+                updatePreview();
+            }
+        }
+
+        async function handleUnpin(specificArticle = null) {
+            const pwd = secretCodeInput.value.trim();
+            if (!pwd) { alert('Le mot de passe de rédaction est requis.'); secretCodeInput.focus(); return; }
+
+            showMediaOverlay('Mise à jour en cours...', 'Retrait de la mise en avant « À la une »...');
+            try {
+                const payload = specificArticle
+                    ? { action: 'unpin', rowIndex: specificArticle.rowIndex, originalTitle: specificArticle.titre, secretCode: pwd }
+                    : { action: 'unpin', secretCode: pwd };
+                const res = await postToScript(payload);
+                if (res.success === false) {
+                    if (isAuthError(res)) forgetPassword();
+                    throw new Error(res.message);
+                }
+                rememberPassword(pwd);
+                showAlert('success', `<i class="bi bi-check-circle-fill me-2"></i>${escapeHtml(res.message)}`);
+                await loadArticlesList();
+            } catch (err) {
+                showAlert('danger', `<strong>❌ Erreur :</strong> ${escapeHtml(err.message)}`);
+            } finally {
+                hideMediaOverlay();
+            }
+        }
+
+        function openDeleteConfirm(article) {
+            pendingDeleteTarget = article;
+            document.getElementById('deleteConfirmTitle').textContent = article.titre;
+            confirmDeleteModal.show();
+        }
+
+        document.getElementById('btnConfirmDelete').addEventListener('click', async () => {
+            if (!pendingDeleteTarget) return;
+            const target = pendingDeleteTarget;
+            pendingDeleteTarget = null;
+            confirmDeleteModal.hide();
+
+            const pwd = secretCodeInput.value.trim();
+            if (!pwd) { alert('Le mot de passe de rédaction est requis.'); return; }
+
+            showMediaOverlay('Suppression en cours...', `Suppression de « ${target.titre} »...`);
+            try {
+                const res = await postToScript({
+                    action: 'delete',
+                    rowIndex: target.rowIndex,
+                    originalTitle: target.titre,
+                    secretCode: pwd
+                });
+                if (res.success === false) {
+                    if (isAuthError(res)) forgetPassword();
+                    throw new Error(res.message);
+                }
+                rememberPassword(pwd);
+                if (editingArticle && editingArticle.rowIndex === target.rowIndex) {
+                    exitEditMode(true);
+                }
+                articlesLoadedOnce = false;
+                showAlert('success', `<i class="bi bi-trash-fill me-2"></i>${escapeHtml(res.message)}`);
+                if (!managePanel.classList.contains('d-none')) {
+                    await loadArticlesList();
+                }
+            } catch (err) {
+                showAlert('danger', `<strong>❌ Erreur :</strong> ${escapeHtml(err.message)}`);
+            } finally {
+                hideMediaOverlay();
+            }
+        });
+
+        // ============================================================
+        // PUBLICATION FINALE / ENREGISTREMENT ÉDITION
         // ============================================================
         const confirmPublishModal = new bootstrap.Modal(document.getElementById('confirmPublishModal'));
         document.getElementById('newsForm').addEventListener('submit', e => {
             e.preventDefault();
-            if (!secretCodeInput.value.trim()) { alert("Mot de passe manquant"); return; }
+            if (!secretCodeInput.value.trim()) { alert("Mot de passe manquant"); secretCodeInput.focus(); return; }
+
+            const modalTitle = document.getElementById('confirmPublishTitle');
+            const modalDesc = document.getElementById('confirmPublishDesc');
+            const btnFeat = document.getElementById('btnPublishFeatured');
+            const btnNorm = document.getElementById('btnPublishNormal');
+
+            if (editingArticle) {
+                modalTitle.textContent = "Enregistrer les modifications";
+                const currentStatus = editingArticle.isPinned
+                    ? '<span class="badge bg-warning text-dark">Actuellement À la une</span>'
+                    : '<span class="badge bg-secondary-subtle text-dark">Actuellement publication normale</span>';
+                modalDesc.innerHTML = `${currentStatus}<br><br>Souhaitez-vous garder/mettre cet article <strong>« À la une »</strong> ?`;
+                btnFeat.innerHTML = '<i class="bi bi-pin-angle-fill me-1"></i>Enregistrer À LA UNE';
+                btnNorm.innerHTML = '<i class="bi bi-check2-circle me-1"></i>Enregistrer en publication normale';
+            } else {
+                modalTitle.textContent = "Mise en avant de l'actualité";
+                modalDesc.innerHTML = 'Souhaitez-vous publier cet article <strong>« À la une »</strong> ?<br>Il apparaîtra en grand format tout en haut.';
+                btnFeat.innerHTML = '<i class="bi bi-pin-angle-fill me-1"></i>Oui, publier À LA UNE';
+                btnNorm.innerHTML = '<i class="bi bi-send me-1"></i>Non, publication normale';
+            }
+
             confirmPublishModal.show();
         });
 
         document.getElementById('btnPublishFeatured').addEventListener('click', () => { confirmPublishModal.hide(); doPublish(true); });
         document.getElementById('btnPublishNormal').addEventListener('click', () => { confirmPublishModal.hide(); doPublish(false); });
+
+        function stripRemovedImagesFromHtml(html, currentPhotos, originalUrls) {
+            if (!originalUrls || originalUrls.length === 0) return html;
+            const activeKeys = new Set(currentPhotos.map(p => extractDriveId(p.url || '') || (p.url || '')));
+            const removedKeys = new Set(
+                originalUrls
+                    .map(u => extractDriveId(u) || u)
+                    .filter(k => k && !activeKeys.has(k))
+            );
+            if (removedKeys.size === 0) return html;
+
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            div.querySelectorAll('img').forEach(img => {
+                const src = img.getAttribute('src') || '';
+                const key = extractDriveId(src) || src;
+                if (removedKeys.has(key)) img.remove();
+            });
+            div.querySelectorAll('p').forEach(p => {
+                if (!p.textContent.trim() && !p.querySelector('*')) p.remove();
+            });
+            return div.innerHTML;
+        }
 
         async function doPublish(isFeatured) {
             const pwd = secretCodeInput.value.trim();
@@ -869,8 +1960,14 @@
                 return;
             }
 
+            const isEdit = Boolean(editingArticle);
             const btn = document.getElementById('submitBtn'), alertBox = document.getElementById('alertBox');
-            btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Publication en cours...';
+            const defaultBtnHtml = isEdit
+                ? '<i class="bi bi-check2-circle me-2"></i>Enregistrer les modifications'
+                : '<i class="bi bi-send-fill me-2"></i>Publier l\'article';
+
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>${isEdit ? 'Enregistrement' : 'Publication'} en cours...`;
             alertBox.className = 'alert d-none';
 
             // 1. Upload vers Google Drive des photos en attente
@@ -886,7 +1983,7 @@
                 } catch (err) {
                     hideMediaOverlay();
                     btn.disabled = false;
-                    btn.innerHTML = '<i class="bi bi-send-fill me-2"></i>Publier l\'article';
+                    btn.innerHTML = defaultBtnHtml;
                     if (err.auth) { forgetPassword(); alert('🔒 ' + err.message); }
                     else { alert('❌ Erreur lors de l\'envoi des photos vers Google Drive : ' + err.message); }
                     return;
@@ -897,26 +1994,35 @@
             // 2. Remplacement des data URLs dans Quill par les URL Drive
             let finalHtml = quill.root.innerHTML;
             uploadedPhotosUrls.forEach(p => {
-                if (p.url && p.thumb) {
+                if (p.url && p.thumb && p.thumb !== p.url) {
                     finalHtml = finalHtml.split(p.thumb).join(p.url);
                 }
             });
 
+            if (isEdit) {
+                finalHtml = stripRemovedImagesFromHtml(finalHtml, uploadedPhotosUrls, editingArticle.originalUrls);
+            }
+
             // Si des photos ne sont pas dans le texte, on les ajoute pour le carrousel/diaporama
             uploadedPhotosUrls.forEach(p => {
-                if (p.url && !finalHtml.includes(p.url)) {
+                if (!p.url) return;
+                const driveId = extractDriveId(p.url);
+                const alreadyInHtml = finalHtml.includes(p.url) || (driveId && finalHtml.includes(driveId));
+                if (!alreadyInHtml) {
                     finalHtml += `<p><img src="${p.url}"></p>`;
                 }
             });
 
             const payload = {
-                action: 'publish',
+                action: isEdit ? 'update' : 'publish',
+                rowIndex: isEdit ? editingArticle.rowIndex : undefined,
+                originalTitle: isEdit ? editingArticle.originalTitle : undefined,
                 titre: document.getElementById('titre').value.trim(),
                 categorie: document.getElementById('categorie').value,
                 auteur: document.getElementById('auteur').value,
                 secretCode: pwd,
                 date: document.getElementById('date').value,
-                description: quill.getText().trim().substring(0, 150) + '...',
+                description: buildSummary(quill.getText()),
                 contenu: finalHtml,
                 imageUrl: (uploadedPhotosUrls.length > 0 && uploadedPhotosUrls[0].url) ? uploadedPhotosUrls[0].url : '',
                 imageBase64: '', imageName: '', imageType: '',
@@ -928,22 +2034,23 @@
                 const res = await postToScript(payload);
                 if (res.success !== false) {
                     rememberPassword(payload.secretCode);
-                    alertBox.className = 'alert alert-success rounded-4 mb-4 shadow-sm';
-                    alertBox.innerHTML = `<h5><i class="bi bi-check-circle-fill text-success me-2"></i>Article publié !</h5><p class="mb-0 small">Visible d'ici quelques minutes sur l'accueil.</p>`;
-                    document.getElementById('newsForm').reset();
-                    quill.setContents([]);
-                    uploadedPhotosUrls = []; renderPhotosGrid(); updatePreview();
-                    removeVideo();
+                    articlesLoadedOnce = false;
+                    showAlert('success', `<h5><i class="bi bi-check-circle-fill text-success me-2"></i>${isEdit ? 'Article modifié !' : 'Article publié !'}</h5><p class="mb-0 small">Visible d'ici quelques minutes sur l'accueil.</p>`);
+                    exitEditMode(true);
                 } else {
                     if (isAuthError(res)) forgetPassword();
                     throw new Error(res.message);
                 }
             } catch (e) {
-                alertBox.className = 'alert alert-danger rounded-4 mb-4 shadow-sm';
-                alertBox.innerHTML = `<strong>❌ Erreur :</strong> ${e.message}`;
+                showAlert('danger', `<strong>❌ Erreur :</strong> ${escapeHtml(e.message)}`);
             } finally {
-                btn.disabled = false; btn.innerHTML = '<i class="bi bi-send-fill me-2"></i>Publier l\'article';
-                window.scrollTo({ top: alertBox.offsetTop - 80, behavior: 'smooth' });
+                btn.disabled = false;
+                if (!editingArticle) {
+                    btn.innerHTML = '<i class="bi bi-send-fill me-2"></i>Publier l\'article';
+                } else {
+                    btn.innerHTML = defaultBtnHtml;
+                }
+                window.scrollTo({ top: Math.max(0, alertBox.offsetTop - 80), behavior: 'smooth' });
             }
         }
     </script>
