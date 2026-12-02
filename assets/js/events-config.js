@@ -72,14 +72,14 @@ const BANNERS_CONFIG = {
                 url: "marche-noel.html"
             },
             {
-                visible: true,
+                visible: false,
                 label: "Marché de Noël – Traiteur",
                 icon: "🫕",
                 color: "#c2410c",
                 url: "https://www.helloasso.com/associations/apel-st-vincent-ste-luce-sur-loire/evenements/repas-marche-de-noel-2026"
             },
             {
-                visible: true,
+                visible: false,
                 label: "Marché de Noël – Jetons",
                 icon: "🟡",
                 color: "#eab308",

@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Espace Secrétariat — Gestion Cantine, Agenda, Équipe et Tarifs — École Saint Vincent">
+    <title>Espace Secrétariat — Mise à jour du site | École Saint Vincent</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Bootstrap 5 & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <!-- Custom CSS -->
+    <link href="assets/css/style.css?v=11" rel="stylesheet">
+    <link rel="icon" href="assets/images/favicon.png" type="image/png">
+
+    <style>
+        .admin-tabs .nav-link {
+            border-radius: 999px;
+            font-weight: 700;
+            color: var(--color-royal);
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            padding: 0.6rem 1.15rem;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .admin-tabs .nav-link:hover:not(:disabled) {
+            background: #eef6ff;
+            border-color: var(--color-primary);
+        }
+
+        .admin-tabs .nav-link.active {
+            background: var(--color-primary, #0077b6);
+            color: #ffffff !important;
+            border-color: var(--color-primary, #0077b6);
+            box-shadow: 0 4px 12px rgba(0, 119, 182, 0.22);
+        }
+
+        .admin-tabs .nav-link:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .week-day-card {
+            border: 1px solid #cbd5e1;
+            border-radius: 1rem;
+            background: #ffffff;
+            transition: opacity 0.2s ease;
+        }
+
+        .week-day-card.is-holiday {
+            background: #f8fafc;
+            opacity: 0.78;
+        }
+
+        .item-row-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 1rem;
+            background: #ffffff;
+            transition: box-shadow 0.15s ease, transform 0.15s ease;
+        }
+
+        .item-row-card:hover {
+            box-shadow: 0 6px 16px rgba(0, 52, 89, 0.06);
+        }
+
+        [data-theme="dark"] .admin-tabs .nav-link:not(.active),
+        [data-theme="dark"] .week-day-card,
+        [data-theme="dark"] .item-row-card,
+        [data-theme="dark"] .bg-light,
+        [data-theme="dark"] .modal-content {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+
+        [data-theme="dark"] .text-royal {
+            color: #93c5fd !important;
+        }
+
+        [data-theme="dark"] .form-control,
+        [data-theme="dark"] .form-select {
+            background-color: #0f172a;
+            border-color: #334155;
+            color: #f8fafc;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center fw-bold" href="index.html">
+                <img src="assets/images/logo.webp" alt="Logo" height="50" class="me-2 d-inline-block align-text-top">
+                <span class="navbar-brand-text">École St Vincent</span>
+            </a>
+            <div class="d-flex align-items-center gap-2">
+                <a href="index.html" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold">
+                    <i class="bi bi-arrow-left me-1"></i> Retour au site
+                </a>
+                <button id="theme-toggle" class="btn btn-sm btn-outline-secondary rounded-circle"
+                    style="width: 38px; height: 38px;"><i id="theme-icon" class="bi bi-moon-fill"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="py-5">
+        <div class="container" style="max-width: 1040px;">
+
+            <!-- En-tête -->
+            <div class="text-center mb-4">
+                <span class="badge bg-royal-light text-royal rounded-pill px-3 py-2 fw-bold mb-2">
+                    <i class="bi bi-shield-check me-1"></i> Espace Secrétariat
+                </span>
+                <h1 class="display-6 font-heading text-royal">Mise à jour du site de l'école</h1>
+                <p class="text-muted mx-auto" style="max-width: 680px;">
+                    Modifiez facilement les menus de cantine, l'agenda, l'équipe enseignante et les tarifs sans toucher au tableau Google Sheets.
+                </p>
+                <div class="sep-line mx-auto mt-3"></div>
+            </div>
+
+            <div id="alertBox" class="alert d-none rounded-4 mb-4 shadow-sm" role="alert"></div>
+
+            <div class="card border-0 rounded-4 shadow-sm p-4 p-md-5 mb-5"
+                style="background-color: var(--color-bg-card, #ffffff);">
+
+                <!-- Connexion / Mot de passe secrétariat -->
+                <div class="p-3 p-md-4 bg-light rounded-4 border mb-4">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-6">
+                            <label for="adminSecretCode" class="form-label fw-bold text-royal small">
+                                <i class="bi bi-key-fill text-primary me-1"></i>Mot de passe secrétariat
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0">
+                                    <i class="bi bi-lock text-muted"></i>
+                                </span>
+                                <input type="password" class="form-control border-start-0" id="adminSecretCode"
+                                    autocomplete="current-password" placeholder="Entrez le mot de passe secrétariat...">
+                                <button class="btn btn-outline-secondary" type="button" id="togglePwdBtn" title="Afficher / masquer">
+                                    <i class="bi bi-eye" id="togglePwdIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6 d-flex flex-wrap align-items-center gap-2">
+                            <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" id="btnConnect">
+                                <i class="bi bi-unlock-fill me-1"></i>Se connecter &amp; charger
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary rounded-pill px-3 d-none" id="btnDisconnect" title="Oublier le mot de passe sur cet ordinateur">
+                                <i class="bi bi-box-arrow-right me-1"></i>Déconnexion
+                            </button>
+                            <span class="small text-success fw-semibold d-none" id="connectedBadge">
+                                <i class="bi bi-check-circle-fill me-1"></i>Connectée
+                            </span>
+                        </div>
+                    </div>
+                    <div class="form-text small text-muted mt-2 mb-0">
+                        <i class="bi bi-info-circle me-1"></i>Ce mot de passe est différent de celui des enseignants pour les articles. Il est mémorisé sur cet ordinateur.
+                    </div>
+                </div>
+
+                <!-- Onglets de gestion -->
+                <ul class="nav nav-pills admin-tabs gap-2 mb-4 pb-3 border-bottom" id="adminTabs">
+                    <li class="nav-item">
+                        <button class="nav-link active" type="button" data-tab="cantine" disabled>
+                            <span>🍽️ Cantine</span>
+                            <span class="badge bg-light text-dark rounded-pill d-none" id="count-cantine">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" type="button" data-tab="agenda" disabled>
+                            <span>📅 Agenda</span>
+                            <span class="badge bg-light text-dark rounded-pill d-none" id="count-agenda">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" type="button" data-tab="equipe" disabled>
+                            <span>👩‍🏫 Équipe</span>
+                            <span class="badge bg-light text-dark rounded-pill d-none" id="count-equipe">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" type="button" data-tab="tarifs" disabled>
+                            <span>💶 Tarifs</span>
+                            <span class="badge bg-light text-dark rounded-pill d-none" id="count-tarifs">0</span>
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Message d'attente avant connexion -->
+                <div id="lockedNotice" class="text-center py-5">
+                    <div class="display-4 text-primary opacity-75 mb-3"><i class="bi bi-shield-lock"></i></div>
+                    <h5 class="fw-bold text-royal mb-2">Connexion requise</h5>
+                    <p class="text-muted small mb-0">Saisissez le mot de passe secrétariat ci-dessus puis cliquez sur <strong>« Se connecter &amp; charger »</strong>.</p>
+                </div>
+
+                <!-- Zone de contenu une fois connectée -->
+                <div id="adminWorkspace" class="d-none">
+
+                    <!-- ==================== ONGLET CANTINE ==================== -->
+                    <section id="panel-cantine" class="tab-panel">
+                        <!-- Saisie rapide d'une semaine complète -->
+                        <div class="p-3 p-md-4 bg-light rounded-4 border border-primary-subtle mb-4">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                <div>
+                                    <h5 class="fw-bold text-royal mb-1">
+                                        <i class="bi bi-calendar-week text-primary me-2"></i>Saisir ou modifier une semaine complète
+                                    </h5>
+                                    <p class="small text-muted mb-0">Choisissez le lundi : si des menus existent déjà pour cette semaine, ils s'affichent automatiquement pour être complétés ou modifiés.</p>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                                    data-bs-toggle="collapse" data-bs-target="#cantineWeekCollapse" aria-expanded="true">
+                                    <i class="bi bi-chevron-up me-1"></i>Afficher / Masquer
+                                </button>
+                            </div>
+
+                            <div class="collapse show" id="cantineWeekCollapse">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                                    <label for="weekMondayInput" class="small fw-bold text-royal mb-0">Lundi de la semaine :</label>
+                                    <input type="date" id="weekMondayInput" class="form-control form-control-sm rounded-3" style="width: 170px;">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" id="btnThisWeek">Cette semaine</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" id="btnNextWeek">Semaine prochaine</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" id="btnInTwoWeeks">Dans 2 semaines</button>
+                                    <div class="form-check ms-md-auto mb-0">
+                                        <input class="form-check-input" type="checkbox" id="includeWednesdayCheck">
+                                        <label class="form-check-label small fw-semibold" for="includeWednesdayCheck">Inclure le mercredi</label>
+                                    </div>
+                                </div>
+
+                                <div id="cantineWeekGrid" class="row g-3 mb-3"></div>
+
+                                <div class="d-flex justify-content-end">
+                                    <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" id="btnSaveCantineWeek">
+                                        <i class="bi bi-check2-circle me-1"></i>Enregistrer toute la semaine
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Liste des menus enregistrés -->
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <h5 class="fw-bold text-royal mb-0"><i class="bi bi-list-ul text-primary me-2"></i>Menus enregistrés</h5>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <input type="radio" class="btn-check" name="cantineFilter" id="cantineFilterUpcoming" value="upcoming" checked>
+                                    <label class="btn btn-outline-primary" for="cantineFilterUpcoming">À venir</label>
+                                    <input type="radio" class="btn-check" name="cantineFilter" id="cantineFilterAll" value="all">
+                                    <label class="btn btn-outline-primary" for="cantineFilterAll">Tous</label>
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="refreshCurrentTab()">
+                                    <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+                                </button>
+                                <button type="button" class="btn btn-sm btn-success rounded-pill px-3 fw-bold" onclick="openEditorModal('cantine', null)">
+                                    <i class="bi bi-plus-lg me-1"></i>Ajouter 1 jour
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="list-cantine"></div>
+                    </section>
+
+                    <!-- ==================== ONGLET AGENDA ==================== -->
+                    <section id="panel-agenda" class="tab-panel d-none">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <h5 class="fw-bold text-royal mb-0"><i class="bi bi-calendar-event text-primary me-2"></i>Événements de l'école</h5>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <input type="radio" class="btn-check" name="agendaFilter" id="agendaFilterUpcoming" value="upcoming" checked>
+                                    <label class="btn btn-outline-primary" for="agendaFilterUpcoming">À venir</label>
+                                    <input type="radio" class="btn-check" name="agendaFilter" id="agendaFilterAll" value="all">
+                                    <label class="btn btn-outline-primary" for="agendaFilterAll">Tous (y compris passés)</label>
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="refreshCurrentTab()">
+                                    <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+                                </button>
+                                <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" onclick="openEditorModal('agenda', null)">
+                                    <i class="bi bi-plus-lg me-1"></i>Nouvel événement
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="list-agenda"></div>
+                    </section>
+
+                    <!-- ==================== ONGLET ÉQUIPE ==================== -->
+                    <section id="panel-equipe" class="tab-panel d-none">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <h5 class="fw-bold text-royal mb-0"><i class="bi bi-people-fill text-primary me-2"></i>Équipe enseignante &amp; personnel</h5>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="refreshCurrentTab()">
+                                    <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+                                </button>
+                                <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" onclick="openEditorModal('equipe', null)">
+                                    <i class="bi bi-plus-lg me-1"></i>Ajouter une personne
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-5">
+                                <select id="equipeFilterCycle" class="form-select rounded-3">
+                                    <option value="all">Toutes les sections (tout voir)</option>
+                                    <option value="Direction">Direction</option>
+                                    <option value="Maternelle">Maternelle (enseignants &amp; ASEM)</option>
+                                    <option value="Elementaire">Élémentaire (CP à CM2)</option>
+                                    <option value="Administration">Administration</option>
+                                    <option value="Services">Services (Restauration / Entretien)</option>
+                                    <option value="Associations">Associations (OGEC / APEL)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-7">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                                    <input type="text" id="equipeSearchInput" class="form-control" placeholder="Rechercher par nom, classe ou rôle...">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="list-equipe"></div>
+                    </section>
+
+                    <!-- ==================== ONGLET TARIFS ==================== -->
+                    <section id="panel-tarifs" class="tab-panel d-none">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <div>
+                                <h5 class="fw-bold text-royal mb-0"><i class="bi bi-currency-euro text-primary me-2"></i>Tarifs de l'école</h5>
+                                <p class="small text-muted mb-0">Contribution des familles, restauration scolaire et accueil périscolaire.</p>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="refreshCurrentTab()">
+                                    <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+                                </button>
+                                <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" onclick="openEditorModal('tarifs', null)">
+                                    <i class="bi bi-plus-lg me-1"></i>Ajouter un tarif
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="list-tarifs"></div>
+                    </section>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modale Ajout / Modification générique -->
+    <div class="modal fade" id="editorModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <form id="editorModalForm">
+                    <div class="modal-header border-0 pt-4 px-4 pb-2">
+                        <h5 class="modal-title fw-bold text-royal" id="editorModalTitle">Modifier</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body px-4 py-3" id="editorModalBody"></div>
+                    <div class="modal-footer border-0 px-4 pb-4 pt-2 justify-content-between">
+                        <button type="button" class="btn btn-light border rounded-pill px-4" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" id="editorModalSubmitBtn">
+                            <i class="bi bi-check2-circle me-1"></i>Enregistrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale Confirmation Suppression -->
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-0 pb-0 pt-4 px-4 text-center d-block">
+                    <div class="mx-auto mb-2 text-danger display-5"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                    <h5 class="modal-title fw-bold text-danger">Confirmer la suppression</h5>
+                </div>
+                <div class="modal-body px-4 py-3 text-center">
+                    <p class="small mb-2">Voulez-vous vraiment supprimer cet élément ?</p>
+                    <p class="fw-bold text-royal mb-2" id="deleteConfirmLabel"></p>
+                    <p class="text-muted small mb-0">Cette action mettra à jour le site après quelques minutes.</p>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-1 d-flex flex-column gap-2">
+                    <button type="button" class="btn btn-danger w-100 rounded-pill fw-bold py-2 shadow-sm" id="btnConfirmDelete">
+                        <i class="bi bi-trash-fill me-1"></i>Oui, supprimer
+                    </button>
+                    <button type="button" class="btn btn-light w-100 rounded-pill py-2 text-muted small" data-bs-dismiss="modal">Annuler</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay Chargement -->
+    <div id="loadingOverlay"
+        class="position-fixed top-0 start-0 w-100 h-100 d-none flex-column align-items-center justify-content-center text-white text-center"
+        style="background: rgba(15,23,42,0.82); z-index: 10000; backdrop-filter: blur(4px);">
+        <div class="bg-white text-dark p-4 rounded-4 shadow-lg text-center" style="max-width: 360px;">
+            <div class="spinner-border text-primary mb-3" style="width: 2.8rem; height: 2.8rem;" role="status"></div>
+            <h5 class="fw-bold text-royal mb-1" id="loadingTitle">Chargement...</h5>
+            <p class="text-muted small mb-0" id="loadingDesc">Communication avec Google Sheets.</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/theme.js"></script>
+
+    <script>
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz1YvqUQICneWrNg4AMJSNqhi-pPCTsKWqLIyZD9xYbjB7RvglF42fyAw3SJRY6RTTopQ/exec';
+        const ADMIN_PWD_KEY = 'cms_admin_pwd';
+
+        const secretInput = document.getElementById('adminSecretCode');
+        const togglePwdBtn = document.getElementById('togglePwdBtn');
+        const togglePwdIcon = document.getElementById('togglePwdIcon');
+        const btnConnect = document.getElementById('btnConnect');
+        const btnDisconnect = document.getElementById('btnDisconnect');
+        const connectedBadge = document.getElementById('connectedBadge');
+        const lockedNotice = document.getElementById('lockedNotice');
+        const adminWorkspace = document.getElementById('adminWorkspace');
+        const tabButtons = document.querySelectorAll('#adminTabs .nav-link');
+
+        const editorModal = new bootstrap.Modal(document.getElementById('editorModal'));
+        const confirmDeleteModal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+
+        let currentTab = 'cantine';
+        let isConnected = false;
+        const tabData = { cantine: [], agenda: [], equipe: [], tarifs: [] };
+        let currentEditContext = null;
+        let pendingDeleteContext = null;
+
+        // Helpers
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function isAuthError(res) {
+            return Boolean(res && res.success === false && /acc[eè]s refus/i.test(res.message || ''));
+        }
+
+        function showLoading(title, desc = 'Veuillez patienter...') {
+            document.getElementById('loadingTitle').textContent = title;
+            document.getElementById('loadingDesc').textContent = desc;
+            document.getElementById('loadingOverlay').classList.replace('d-none', 'd-flex');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.replace('d-flex', 'd-none');
+        }
+
+        function showAlert(type, htmlContent) {
+            const box = document.getElementById('alertBox');
+            box.className = `alert alert-${type} rounded-4 mb-4 shadow-sm`;
+            box.innerHTML = htmlContent;
+            window.scrollTo({ top: Math.max(0, box.offsetTop - 80), behavior: 'smooth' });
+        }
+
+        function hideAlert() {
+            document.getElementById('alertBox').className = 'alert d-none';
+        }
+
+        function parseFrDate(dateStr) {
+            if (!dateStr) return null;
+            const m = String(dateStr).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+            if (!m) return null;
+            return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+        }
+
+        function dateToFrString(d) {
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            return `${dd}/${mm}/${d.getFullYear()}`;
+        }
+
+        function dateToIsoString(d) {
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            return `${d.getFullYear()}-${mm}-${dd}`;
+        }
+
+        function formatFrLong(dateStr) {
+            const d = parseFrDate(dateStr);
+            if (!d) return dateStr || 'Date non précisée';
+            const txt = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            return txt.charAt(0).toUpperCase() + txt.slice(1);
+        }
+
+        function getTodayMidnight() {
+            const d = new Date();
+            d.setHours(0, 0, 0, 0);
+            return d;
+        }
+
+        async function postToScript(payload) {
+            const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+            const text = await res.text();
+            try { return JSON.parse(text); } catch (e) { throw new Error('Réponse invalide du serveur Google.'); }
+        }
+
+        // Mot de passe
+        togglePwdBtn.addEventListener('click', () => {
+            secretInput.type = secretInput.type === 'password' ? 'text' : 'password';
+            togglePwdIcon.className = secretInput.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+        });
+
+        function setConnectedState(connected) {
+            isConnected = connected;
+            tabButtons.forEach(btn => { btn.disabled = !connected; });
+            if (connected) {
+                lockedNotice.classList.add('d-none');
+                adminWorkspace.classList.remove('d-none');
+                connectedBadge.classList.remove('d-none');
+                btnDisconnect.classList.remove('d-none');
+            } else {
+                lockedNotice.classList.remove('d-none');
+                adminWorkspace.classList.add('d-none');
+                connectedBadge.classList.add('d-none');
+                btnDisconnect.classList.add('d-none');
+            }
+        }
+
+        function rememberAdminPwd(p) {
+            try { localStorage.setItem(ADMIN_PWD_KEY, p); } catch (e) { }
+        }
+
+        function forgetAdminPwd() {
+            try { localStorage.removeItem(ADMIN_PWD_KEY); } catch (e) { }
+            secretInput.value = '';
+            setConnectedState(false);
+        }
+
+        btnDisconnect.addEventListener('click', () => {
+            forgetAdminPwd();
+            hideAlert();
+        });
+
+        secretInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                connectAndLoadAll();
+            }
+        });
+
+        btnConnect.addEventListener('click', connectAndLoadAll);
+
+        async function loadTab(tabKey, showSpinner = true) {
+            const pwd = secretInput.value.trim();
+            if (!pwd) {
+                showAlert('warning', '<i class="bi bi-shield-lock me-2"></i>Saisissez le mot de passe secrétariat ci-dessus.');
+                secretInput.focus();
+                return false;
+            }
+            if (showSpinner) showLoading('Chargement...', `Lecture de l'onglet ${tabKey}...`);
+            try {
+                const res = await postToScript({ action: 'adminList', tab: tabKey, secretCode: pwd });
+                if (res.success === false) {
+                    if (isAuthError(res)) forgetAdminPwd();
+                    throw new Error(res.message || 'Erreur lors du chargement.');
+                }
+                rememberAdminPwd(pwd);
+                tabData[tabKey] = Array.isArray(res.rows) ? res.rows : [];
+                updateTabCount(tabKey, tabData[tabKey].length);
+                renderTab(tabKey);
+                return true;
+            } catch (err) {
+                showAlert('danger', `<strong>❌ Erreur :</strong> ${escapeHtml(err.message)}`);
+                return false;
+            } finally {
+                if (showSpinner) hideLoading();
+            }
+        }
+
+        async function connectAndLoadAll() {
+            hideAlert();
+            const pwd = secretInput.value.trim();
+            if (!pwd) {
+                showAlert('warning', '<i class="bi bi-shield-lock me-2"></i>Veuillez saisir le mot de passe secrétariat.');
+                secretInput.focus();
+                return;
+            }
+
+            showLoading('Connexion en cours...', 'Chargement des données (Cantine, Agenda, Équipe, Tarifs)...');
+            try {
+                // On vérifie d'abord l'onglet actif puis les autres en parallèle
+                const firstRes = await postToScript({ action: 'adminList', tab: currentTab, secretCode: pwd });
+                if (firstRes.success === false) {
+                    if (isAuthError(firstRes)) forgetAdminPwd();
+                    throw new Error(firstRes.message || 'Accès refusé.');
+                }
+
+                rememberAdminPwd(pwd);
+                setConnectedState(true);
+                tabData[currentTab] = Array.isArray(firstRes.rows) ? firstRes.rows : [];
+                updateTabCount(currentTab, tabData[currentTab].length);
+
+                const otherTabs = ['cantine', 'agenda', 'equipe', 'tarifs'].filter(t => t !== currentTab);
+                const otherResults = await Promise.all(
+                    otherTabs.map(t => postToScript({ action: 'adminList', tab: t, secretCode: pwd }))
+                );
+                otherTabs.forEach((t, idx) => {
+                    const r = otherResults[idx];
+                    if (r && r.success !== false) {
+                        tabData[t] = Array.isArray(r.rows) ? r.rows : [];
+                        updateTabCount(t, tabData[t].length);
+                    }
+                });
+
+                renderTab(currentTab);
+                if (currentTab === 'cantine') initDefaultCantineWeek();
+            } catch (err) {
+                showAlert('danger', `<strong>❌ Connexion impossible :</strong> ${escapeHtml(err.message)}`);
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function updateTabCount(tabKey, count) {
+            const badge = document.getElementById(`count-${tabKey}`);
+            if (!badge) return;
+            badge.textContent = count;
+            badge.classList.remove('d-none');
+        }
+
+        window.refreshCurrentTab = function () {
+            loadTab(currentTab, true);
+        };
+
+        // Navigation entre les 4 onglets
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!isConnected) return;
+                const target = btn.getAttribute('data-tab');
+                currentTab = target;
+                tabButtons.forEach(b => b.classList.toggle('active', b === btn));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('d-none'));
+                document.getElementById(`panel-${target}`).classList.remove('d-none');
+                renderTab(target);
+                if (target === 'cantine' && !document.getElementById('weekMondayInput').value) {
+                    initDefaultCantineWeek();
+                }
+            });
+        });
+
+        function renderTab(tabKey) {
+            if (tabKey === 'cantine') { renderCantineWeekGrid(); renderCantineList(); }
+            else if (tabKey === 'agenda') renderAgendaList();
+            else if (tabKey === 'equipe') renderEquipeList();
+            else if (tabKey === 'tarifs') renderTarifsList();
+        }
+
+        // ============================================================
+        // 1. CANTINE : SAISIE DE SEMAINE + LISTE
+        // ============================================================
+        function getMondayOfOffsetWeeks(offsetWeeks) {
+            const today = new Date();
+            const day = today.getDay();
+            const diffToMonday = day === 0 ? -6 : 1 - day;
+            const monday = new Date(today);
+            monday.setDate(today.getDate() + diffToMonday + offsetWeeks * 7);
+            monday.setHours(0, 0, 0, 0);
+            return monday;
+        }
+
+        function initDefaultCantineWeek() {
+            const today = new Date();
+            const offset = (today.getDay() === 6 || today.getDay() === 0) ? 1 : 0;
+            const mon = getMondayOfOffsetWeeks(offset);
+            document.getElementById('weekMondayInput').value = dateToIsoString(mon);
+            renderCantineWeekGrid();
+        }
+
+        document.getElementById('btnThisWeek').addEventListener('click', () => {
+            document.getElementById('weekMondayInput').value = dateToIsoString(getMondayOfOffsetWeeks(0));
+            renderCantineWeekGrid();
+        });
+        document.getElementById('btnNextWeek').addEventListener('click', () => {
+            document.getElementById('weekMondayInput').value = dateToIsoString(getMondayOfOffsetWeeks(1));
+            renderCantineWeekGrid();
+        });
+        document.getElementById('btnInTwoWeeks').addEventListener('click', () => {
+            document.getElementById('weekMondayInput').value = dateToIsoString(getMondayOfOffsetWeeks(2));
+            renderCantineWeekGrid();
+        });
+        document.getElementById('weekMondayInput').addEventListener('change', renderCantineWeekGrid);
+        document.getElementById('includeWednesdayCheck').addEventListener('change', renderCantineWeekGrid);
+
+        function renderCantineWeekGrid() {
+            const grid = document.getElementById('cantineWeekGrid');
+            const val = document.getElementById('weekMondayInput').value;
+            if (!val) { grid.innerHTML = ''; return; }
+
+            const parts = val.split('-').map(Number);
+            const start = new Date(parts[0], parts[1] - 1, parts[2]);
+            // Ramener au lundi si un autre jour est choisi
+            const day = start.getDay();
+            const diff = day === 0 ? -6 : 1 - day;
+            start.setDate(start.getDate() + diff);
+
+            const includeWed = document.getElementById('includeWednesdayCheck').checked;
+            const offsets = includeWed ? [0, 1, 2, 3, 4] : [0, 1, 3, 4];
+
+            const byDate = {};
+            tabData.cantine.forEach(r => {
+                if (r.data && r.data.date) byDate[r.data.date] = r.data;
+            });
+
+            grid.innerHTML = offsets.map(off => {
+                const d = new Date(start);
+                d.setDate(start.getDate() + off);
+                const frDate = dateToFrString(d);
+                const dayTitle = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' });
+                const label = dayTitle.charAt(0).toUpperCase() + dayTitle.slice(1);
+                const existing = byDate[frDate] || {};
+                const isHoliday = ((existing.entree || '') + ' ' + (existing.plat || '')).toLowerCase().match(/f[ée]ri[ée]/);
+
+                return `
+                    <div class="col-md-6">
+                        <div class="week-day-card p-3 ${isHoliday ? 'is-holiday' : ''}" data-fr-date="${frDate}">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold text-royal">${escapeHtml(label)}</span>
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input week-holiday-check" type="checkbox" id="hol-${off}" ${isHoliday ? 'checked' : ''}>
+                                    <label class="form-check-label small text-muted" for="hol-${off}">Jour férié</label>
+                                </div>
+                            </div>
+                            <div class="row g-2 week-day-fields">
+                                <div class="col-12">
+                                    <input type="text" class="form-control form-control-sm week-entree" placeholder="Entrée" value="${escapeHtml(isHoliday ? '' : (existing.entree || ''))}" ${isHoliday ? 'disabled' : ''}>
+                                </div>
+                                <div class="col-sm-6">
+                                    <input type="text" class="form-control form-control-sm week-plat" placeholder="Plat" value="${escapeHtml(isHoliday ? '' : (existing.plat || ''))}" ${isHoliday ? 'disabled' : ''}>
+                                </div>
+                                <div class="col-sm-6">
+                                    <input type="text" class="form-control form-control-sm week-accomp" placeholder="Accompagnement" value="${escapeHtml(isHoliday ? '' : (existing.accompagnement || ''))}" ${isHoliday ? 'disabled' : ''}>
+                                </div>
+                                <div class="col-12">
+                                    <input type="text" class="form-control form-control-sm week-dessert" placeholder="Dessert" value="${escapeHtml(isHoliday ? '' : (existing.dessert || ''))}" ${isHoliday ? 'disabled' : ''}>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('.week-holiday-check').forEach(chk => {
+                chk.addEventListener('change', () => {
+                    const card = chk.closest('.week-day-card');
+                    card.classList.toggle('is-holiday', chk.checked);
+                    card.querySelectorAll('.week-day-fields input').forEach(inp => {
+                        inp.disabled = chk.checked;
+                    });
+                });
+            });
+        }
+
+        document.getElementById('btnSaveCantineWeek').addEventListener('click', async () => {
+            const pwd = secretInput.value.trim();
+            const cards = document.querySelectorAll('#cantineWeekGrid .week-day-card');
+            if (!cards.length) return;
+
+            const days = [];
+            cards.forEach(card => {
+                const frDate = card.getAttribute('data-fr-date');
+                const isHoliday = card.querySelector('.week-holiday-check').checked;
+                if (isHoliday) {
+                    days.push({ date: frDate, entree: 'Jour férié', plat: '', accompagnement: '', dessert: '' });
+                } else {
+                    const entree = card.querySelector('.week-entree').value.trim();
+                    const plat = card.querySelector('.week-plat').value.trim();
+                    const accompagnement = card.querySelector('.week-accomp').value.trim();
+                    const dessert = card.querySelector('.week-dessert').value.trim();
+                    if (entree || plat || accompagnement || dessert) {
+                        days.push({ date: frDate, entree, plat, accompagnement, dessert });
+                    }
+                }
+            });
+
+            if (days.length === 0) {
+                showAlert('warning', '<i class="bi bi-info-circle me-2"></i>Remplissez au moins un jour (ou cochez « Jour férié ») avant d\'enregistrer.');
+                return;
+            }
+
+            showLoading('Enregistrement de la semaine...', `${days.length} jour(s) envoyé(s) vers Google Sheets...`);
+            try {
+                const res = await postToScript({ action: 'adminSaveCantineWeek', days, secretCode: pwd });
+                if (res.success === false) {
+                    if (isAuthError(res)) forgetAdminPwd();
+                    throw new Error(res.message);
+                }
+                showAlert('success', `<strong>✅ ${escapeHtml(res.message)}</strong><br><span class="small">Visible sur le site d'ici quelques minutes.</span>`);
+                await loadTab('cantine', false);
+            } catch (err) {
+                showAlert('danger', `<strong>❌ Erreur :</strong> ${escapeHtml(err.message)}`);
+            } finally {
+                hideLoading();
+            }
+        });
+
+        document.querySelectorAll('input[name="cantineFilter"]').forEach(r => r.addEventListener('change', renderCantineList));
+
+        function renderCantineList() {
+            const container = document.getElementById('list-cantine');
+            const filterMode = document.querySelector('input[name="cantineFilter"]:checked')?.value || 'upcoming';
+            const today = getTodayMidnight();
+
+            let rows = [...tabData.cantine];
+            if (filterMode === 'upcoming') {
+                rows = rows.filter(r => {
+                    const d = parseFrDate(r.data.date);
+                    return !d || d >= today;
+                });
+            }
+
+            rows.sort((a, b) => {
+                const da = parseFrDate(a.data.date) || new Date(0);
+                const db = parseFrDate(b.data.date) || new Date(0);
+                return filterMode === 'upcoming' ? (da - db) : (db - da);
+            });
+
+            if (rows.length === 0) {
+                container.innerHTML = `<div class="alert alert-light border rounded-4 text-center text-muted py-4 mb-0">
+                    ${filterMode === 'upcoming' ? 'Aucun menu à venir pour le moment. Utilisez le bloc ci-dessus pour saisir la semaine.' : 'Aucun menu enregistré.'}
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = rows.map(r => {
+                const m = r.data;
+                const isHoliday = ((m.entree || '') + ' ' + (m.plat || '')).toLowerCase().match(/f[ée]ri[ée]/);
+                return `
+                    <div class="item-row-card p-3 mb-2 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div style="min-width: 0;">
+                            <div class="fw-bold text-royal mb-1">
+                                <i class="bi bi-calendar3 text-primary me-2"></i>${escapeHtml(formatFrLong(m.date))}
+                                ${isHoliday ? '<span class="badge bg-secondary-subtle text-dark ms-2">Jour férié</span>' : ''}
+                            </div>
+                            ${isHoliday
+                                ? '<div class="small text-muted fst-italic">Pas de cantine ce jour-là</div>'
+                                : `<div class="small text-muted">
+                                    <strong>Entrée :</strong> ${escapeHtml(m.entree || '-')} &nbsp;|&nbsp;
+                                    <strong>Plat :</strong> ${escapeHtml(m.plat || '-')}${m.accompagnement ? ` (${escapeHtml(m.accompagnement)})` : ''} &nbsp;|&nbsp;
+                                    <strong>Dessert :</strong> ${escapeHtml(m.dessert || '-')}
+                                   </div>`
+                            }
+                        </div>
+                        <div class="d-flex gap-2 flex-shrink-0">
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" onclick="editRowByIndex('cantine', ${r.rowIndex})">
+                                <i class="bi bi-pencil me-1"></i>Modifier
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="askDeleteRow('cantine', ${r.rowIndex})">
+                                <i class="bi bi-trash me-1"></i>Supprimer
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================================================
+        // 2. AGENDA
+        // ============================================================
+        document.querySelectorAll('input[name="agendaFilter"]').forEach(r => r.addEventListener('change', renderAgendaList));
+
+        function renderAgendaList() {
+            const container = document.getElementById('list-agenda');
+            const filterMode = document.querySelector('input[name="agendaFilter"]:checked')?.value || 'upcoming';
+            const today = getTodayMidnight();
+
+            let rows = [...tabData.agenda];
+            if (filterMode === 'upcoming') {
+                rows = rows.filter(r => {
+                    const d = parseFrDate(r.data.date);
+                    return !d || d >= today;
+                });
+            }
+
+            rows.sort((a, b) => {
+                const da = parseFrDate(a.data.date) || new Date(0);
+                const db = parseFrDate(b.data.date) || new Date(0);
+                return filterMode === 'upcoming' ? (da - db) : (db - da);
+            });
+
+            if (rows.length === 0) {
+                container.innerHTML = `<div class="alert alert-light border rounded-4 text-center text-muted py-4 mb-0">
+                    Aucun événement ${filterMode === 'upcoming' ? 'à venir' : 'enregistré'}. Cliquez sur « Nouvel événement » pour en ajouter un.
+                </div>`;
+                return;
+            }
+
+            container.innerHTML = rows.map(r => {
+                const ev = r.data;
+                const heure = ev.heure || ev.horaire || '';
+                const lieu = ev.lieu || ev.lieux || '';
+                return `
+                    <div class="item-row-card p-3 mb-2 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div style="min-width: 0;">
+                            <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fw-bold">
+                                    <i class="bi bi-calendar3 me-1"></i>${escapeHtml(formatFrLong(ev.date))}
+                                </span>
+                                ${heure ? `<span class="badge bg-light text-dark border rounded-pill"><i class="bi bi-clock me-1 text-primary"></i>${escapeHtml(heure)}</span>` : ''}
+                                ${lieu ? `<span class="badge bg-light text-dark border rounded-pill"><i class="bi bi-geo-alt me-1 text-danger"></i>${escapeHtml(lieu)}</span>` : ''}
+                            </div>
+                            <h6 class="fw-bold text-royal mb-1">${escapeHtml(ev.titre || 'Sans titre')}</h6>
+                            ${ev.description ? `<p class="small text-muted mb-0">${escapeHtml(ev.description)}</p>` : ''}
+                        </div>
+                        <div class="d-flex gap-2 flex-shrink-0">
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" onclick="editRowByIndex('agenda', ${r.rowIndex})">
+                                <i class="bi bi-pencil me-1"></i>Modifier
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="askDeleteRow('agenda', ${r.rowIndex})">
+                                <i class="bi bi-trash me-1"></i>Supprimer
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================================================
+        // 3. ÉQUIPE
+        // ============================================================
+        document.getElementById('equipeFilterCycle').addEventListener('change', renderEquipeList);
+        document.getElementById('equipeSearchInput').addEventListener('input', renderEquipeList);
+
+        const CYCLE_LABELS = {
+            Direction: 'Direction',
+            Maternelle: 'Maternelle',
+            Elementaire: 'Élémentaire',
+            Administration: 'Administration',
+            Services: 'Services',
+            Associations: 'Associations'
+        };
+
+        function renderEquipeList() {
+            const container = document.getElementById('list-equipe');
+            const cycleFilter = document.getElementById('equipeFilterCycle').value;
+            const search = document.getElementById('equipeSearchInput').value.trim().toLowerCase();
+
+            let rows = tabData.equipe.filter(r => {
+                const m = r.data;
+                if (cycleFilter !== 'all' && (m.cycle || '') !== cycleFilter) return false;
+                if (search) {
+                    const hay = `${m.nom || ''} ${m.classe || ''} ${m.role || ''} ${m.cycle || ''} ${m.email || ''}`.toLowerCase();
+                    if (!hay.includes(search)) return false;
+                }
+                return true;
+            });
+
+            if (rows.length === 0) {
+                container.innerHTML = `<div class="alert alert-light border rounded-4 text-center text-muted py-4 mb-0">Aucune personne trouvée.</div>`;
+                return;
+            }
+
+            container.innerHTML = rows.map(r => {
+                const m = r.data;
+                const cycleLabel = CYCLE_LABELS[m.cycle] || m.cycle || 'Autre';
+                return `
+                    <div class="item-row-card p-3 mb-2 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div style="min-width: 0;">
+                            <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                                <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-3 py-1 fw-bold">${escapeHtml(cycleLabel)}</span>
+                                ${m.classe ? `<span class="badge bg-primary-subtle text-primary rounded-pill">${escapeHtml(m.classe)}</span>` : ''}
+                                ${m.role ? `<span class="badge bg-light text-dark border rounded-pill">${escapeHtml(m.role)}</span>` : ''}
+                            </div>
+                            <div class="fw-bold text-royal">${escapeHtml(m.nom || '(Nom non renseigné)')}</div>
+                            ${m.email ? `<div class="small text-muted"><i class="bi bi-envelope me-1"></i>${escapeHtml(m.email)}</div>` : ''}
+                        </div>
+                        <div class="d-flex gap-2 flex-shrink-0">
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" onclick="editRowByIndex('equipe', ${r.rowIndex})">
+                                <i class="bi bi-pencil me-1"></i>Modifier
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="askDeleteRow('equipe', ${r.rowIndex})">
+                                <i class="bi bi-trash me-1"></i>Supprimer
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================================================
+        // 4. TARIFS
+        // ============================================================
+        const TARIF_CAT_LABELS = {
+            Contribution: 'Contribution des familles',
+            Restauration: 'Restauration scolaire',
+            Periscolaire: 'Périscolaire & Étude'
+        };
+
+        function renderTarifsList() {
+            const container = document.getElementById('list-tarifs');
+            const rows = tabData.tarifs;
+
+            if (rows.length === 0) {
+                container.innerHTML = `<div class="alert alert-light border rounded-4 text-center text-muted py-4 mb-0">Aucun tarif enregistré.</div>`;
+                return;
+            }
+
+            container.innerHTML = rows.map(r => {
+                const t = r.data;
+                const catLabel = TARIF_CAT_LABELS[t.categorie] || t.categorie || 'Autre';
+                return `
+                    <div class="item-row-card p-3 mb-2 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div style="min-width: 0;">
+                            <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                                <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 fw-bold">${escapeHtml(catLabel)}</span>
+                                <span class="badge bg-primary text-white rounded-pill px-3 py-1 fw-bold">${escapeHtml(t.prix || '-')}</span>
+                            </div>
+                            <div class="fw-bold text-royal">${escapeHtml(t.libelle || '(Sans libellé)')}</div>
+                            ${t.commentaire ? `<div class="small text-muted">${escapeHtml(t.commentaire)}</div>` : ''}
+                        </div>
+                        <div class="d-flex gap-2 flex-shrink-0">
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" onclick="editRowByIndex('tarifs', ${r.rowIndex})">
+                                <i class="bi bi-pencil me-1"></i>Modifier
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="askDeleteRow('tarifs', ${r.rowIndex})">
+                                <i class="bi bi-trash me-1"></i>Supprimer
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================================================
+        // MODALES CRÉATION / ÉDITION / SUPPRESSION
+        // ============================================================
+        window.editRowByIndex = function (tabKey, rowIndex) {
+            const row = tabData[tabKey].find(r => r.rowIndex === rowIndex);
+            if (row) openEditorModal(tabKey, row);
+        };
+
+        window.openEditorModal = function (tabKey, rowObj) {
+            const isEdit = Boolean(rowObj);
+            const d = isEdit ? (rowObj.data || {}) : {};
+            currentEditContext = { tabKey, rowObj };
+
+            const titleEl = document.getElementById('editorModalTitle');
+            const bodyEl = document.getElementById('editorModalBody');
+            const submitBtn = document.getElementById('editorModalSubmitBtn');
+            submitBtn.innerHTML = isEdit
+                ? '<i class="bi bi-check2-circle me-1"></i>Enregistrer les modifications'
+                : '<i class="bi bi-plus-circle me-1"></i>Ajouter';
+
+            if (tabKey === 'cantine') {
+                titleEl.innerHTML = `<i class="bi bi-egg-fried text-primary me-2"></i>${isEdit ? 'Modifier le menu du jour' : 'Ajouter un menu'}`;
+                const isoDate = (isEdit && rowObj.dateIso) ? rowObj.dateIso : dateToIsoString(new Date());
+                const isHoliday = ((d.entree || '') + ' ' + (d.plat || '')).toLowerCase().match(/f[ée]ri[ée]/);
+                bodyEl.innerHTML = `
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-royal small">Date <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control rounded-3" id="fld-date" value="${escapeHtml(isoDate)}" required>
+                    </div>
+                    <div class="form-check form-switch mb-3 p-2 ps-5 bg-light rounded-3 border">
+                        <input class="form-check-input" type="checkbox" id="fld-holiday" ${isHoliday ? 'checked' : ''}>
+                        <label class="form-check-label fw-semibold" for="fld-holiday">Jour férié / Pas de cantine ce jour-là</label>
+                    </div>
+                    <div id="fld-cantine-fields">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-royal small">Entrée</label>
+                            <input type="text" class="form-control rounded-3" id="fld-entree" value="${escapeHtml(isHoliday ? '' : (d.entree || ''))}" placeholder="Ex: Carottes râpées">
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-royal small">Plat</label>
+                                <input type="text" class="form-control rounded-3" id="fld-plat" value="${escapeHtml(isHoliday ? '' : (d.plat || ''))}" placeholder="Ex: Escalope de dinde">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-royal small">Accompagnement</label>
+                                <input type="text" class="form-control rounded-3" id="fld-accomp" value="${escapeHtml(isHoliday ? '' : (d.accompagnement || ''))}" placeholder="Ex: Haricots verts">
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label fw-bold text-royal small">Dessert</label>
+                            <input type="text" class="form-control rounded-3" id="fld-dessert" value="${escapeHtml(isHoliday ? '' : (d.dessert || ''))}" placeholder="Ex: Compote de pommes">
+                        </div>
+                    </div>
+                `;
+                const holChk = document.getElementById('fld-holiday');
+                const toggleCantineFields = () => {
+                    document.querySelectorAll('#fld-cantine-fields input').forEach(i => { i.disabled = holChk.checked; });
+                };
+                holChk.addEventListener('change', toggleCantineFields);
+                toggleCantineFields();
+            } else if (tabKey === 'agenda') {
+                titleEl.innerHTML = `<i class="bi bi-calendar-event text-primary me-2"></i>${isEdit ? 'Modifier l\'événement' : 'Nouvel événement'}`;
+                const isoDate = (isEdit && rowObj.dateIso) ? rowObj.dateIso : dateToIsoString(new Date());
+                bodyEl.innerHTML = `
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-5">
+                            <label class="form-label fw-bold text-royal small">Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control rounded-3" id="fld-date" value="${escapeHtml(isoDate)}" required>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label fw-bold text-royal small">Titre de l'événement <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control rounded-3" id="fld-titre" value="${escapeHtml(d.titre || '')}" placeholder="Ex: Marché de Noël de l'école" required>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-royal small">Heure / Horaire (optionnel)</label>
+                            <input type="text" class="form-control rounded-3" id="fld-heure" value="${escapeHtml(d.heure || d.horaire || '')}" placeholder="Ex: 16h45 - 19h30">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-royal small">Lieu (optionnel)</label>
+                            <input type="text" class="form-control rounded-3" id="fld-lieu" value="${escapeHtml(d.lieu || d.lieux || '')}" placeholder="Ex: Cour de l'école">
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fw-bold text-royal small">Description (optionnel)</label>
+                        <textarea class="form-control rounded-3" id="fld-desc" rows="3" placeholder="Ex: Stands créatifs, chorale des enfants et vin chaud.">${escapeHtml(d.description || '')}</textarea>
+                    </div>
+                `;
+            } else if (tabKey === 'equipe') {
+                titleEl.innerHTML = `<i class="bi bi-person-badge text-primary me-2"></i>${isEdit ? 'Modifier une fiche membre' : 'Ajouter une personne'}`;
+                const currentCycle = d.cycle || 'Elementaire';
+                bodyEl.innerHTML = `
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-royal small">Section (Cycle) <span class="text-danger">*</span></label>
+                            <select class="form-select rounded-3" id="fld-cycle" required>
+                                <option value="Direction" ${currentCycle === 'Direction' ? 'selected' : ''}>Direction</option>
+                                <option value="Maternelle" ${currentCycle === 'Maternelle' ? 'selected' : ''}>Maternelle</option>
+                                <option value="Elementaire" ${currentCycle === 'Elementaire' ? 'selected' : ''}>Élémentaire</option>
+                                <option value="Administration" ${currentCycle === 'Administration' ? 'selected' : ''}>Administration</option>
+                                <option value="Services" ${currentCycle === 'Services' ? 'selected' : ''}>Services (Restauration / Entretien)</option>
+                                <option value="Associations" ${currentCycle === 'Associations' ? 'selected' : ''}>Associations (OGEC / APEL)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-royal small">Classe ou Pôle</label>
+                            <input type="text" class="form-control rounded-3" id="fld-classe" list="classeSuggestions" value="${escapeHtml(d.classe || '')}" placeholder="Ex: CP, PS-MS, ASEM, Secrétariat...">
+                            <datalist id="classeSuggestions">
+                                <option value="PS"><option value="MS"><option value="GS"><option value="PS-MS"><option value="MS-GS"><option value="ASEM">
+                                <option value="CP"><option value="CE1"><option value="CE2"><option value="CM1"><option value="CM2"><option value="CE1-CE2"><option value="CM1-CM2">
+                                <option value="Direction"><option value="Secrétariat"><option value="Restauration"><option value="Entretien"><option value="OGEC"><option value="APEL">
+                            </datalist>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-royal small">Nom complet <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control rounded-3" id="fld-nom" value="${escapeHtml(d.nom || '')}" placeholder="Ex: Mme Marie Martin" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-royal small">Rôle / Fonction</label>
+                            <input type="text" class="form-control rounded-3" id="fld-role" list="roleSuggestions" value="${escapeHtml(d.role || '')}" placeholder="Ex: Enseignante, ASEM, Chef d'établissement...">
+                            <datalist id="roleSuggestions">
+                                <option value="Enseignant"><option value="Enseignante"><option value="ASEM"><option value="Chef d'établissement">
+                                <option value="Secrétaire"><option value="Responsable restauration"><option value="Agent d'entretien"><option value="Président">
+                            </datalist>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fw-bold text-royal small">Email (optionnel)</label>
+                        <input type="email" class="form-control rounded-3" id="fld-email" value="${escapeHtml(d.email || '')}" placeholder="prenom.nom@ecole...">
+                    </div>
+                    <div class="alert alert-info border-0 rounded-3 small py-2 mt-3 mb-0">
+                        <i class="bi bi-lightbulb-fill me-1"></i><strong>Astuce :</strong> pour une ASEM rattachée à une classe, indiquez la même <em>Classe</em> (ex. <code>PS</code>) et mettez <code>ASEM</code> dans <em>Rôle</em>. Pour une ASEM polyvalente, mettez <code>ASEM</code> dans les deux.
+                    </div>
+                `;
+            } else if (tabKey === 'tarifs') {
+                titleEl.innerHTML = `<i class="bi bi-currency-euro text-primary me-2"></i>${isEdit ? 'Modifier le tarif' : 'Nouveau tarif'}`;
+                const knownCats = ['Contribution', 'Restauration', 'Periscolaire'];
+                const currentCat = d.categorie || 'Restauration';
+                const isCustom = !knownCats.includes(currentCat);
+                bodyEl.innerHTML = `
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-royal small">Catégorie <span class="text-danger">*</span></label>
+                            <select class="form-select rounded-3" id="fld-cat-select">
+                                <option value="Contribution" ${currentCat === 'Contribution' ? 'selected' : ''}>Contribution des familles</option>
+                                <option value="Restauration" ${currentCat === 'Restauration' ? 'selected' : ''}>Restauration scolaire</option>
+                                <option value="Periscolaire" ${currentCat === 'Periscolaire' ? 'selected' : ''}>Périscolaire &amp; Étude</option>
+                                <option value="__custom__" ${isCustom ? 'selected' : ''}>Autre catégorie...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 ${isCustom ? '' : 'd-none'}" id="fld-cat-custom-wrap">
+                            <label class="form-label fw-bold text-royal small">Nom de la catégorie <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control rounded-3" id="fld-cat-custom" value="${escapeHtml(isCustom ? currentCat : '')}" placeholder="Ex: Fournitures">
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-8">
+                            <label class="form-label fw-bold text-royal small">Libellé <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control rounded-3" id="fld-libelle" value="${escapeHtml(d.libelle || '')}" placeholder="Ex: Repas standard" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold text-royal small">Prix <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control rounded-3" id="fld-prix" value="${escapeHtml(d.prix || '')}" placeholder="Ex: 5,45 €" required>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fw-bold text-royal small">Commentaire (optionnel)</label>
+                        <input type="text" class="form-control rounded-3" id="fld-commentaire" value="${escapeHtml(d.commentaire || '')}" placeholder="Ex: Par repas / Sur 10 mois">
+                    </div>
+                    <div class="alert alert-info border-0 rounded-3 small py-2 mt-3 mb-0">
+                        <i class="bi bi-lightbulb-fill me-1"></i><strong>Contribution :</strong> gardez les parenthèses dans le libellé (ex. <code>Contribution ordinaire (RFR &lt; 800 €)</code> / <code>Contribution spéciale (RFR &lt; 800 €)</code>) pour conserver le tableau comparatif sur le site.
+                    </div>
+                `;
+                const catSelect = document.getElementById('fld-cat-select');
+                const customWrap = document.getElementById('fld-cat-custom-wrap');
+                catSelect.addEventListener('change', () => {
+                    customWrap.classList.toggle('d-none', catSelect.value !== '__custom__');
+                });
+            }
+
+            editorModal.show();
+        };
+
+        document.getElementById('editorModalForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            if (!currentEditContext) return;
+            const pwd = secretInput.value.trim();
+            const { tabKey, rowObj } = currentEditContext;
+
+            let record = {};
+            if (tabKey === 'cantine') {
+                const isHoliday = document.getElementById('fld-holiday').checked;
+                record = {
+                    date: document.getElementById('fld-date').value,
+                    entree: isHoliday ? 'Jour férié' : document.getElementById('fld-entree').value.trim(),
+                    plat: isHoliday ? '' : document.getElementById('fld-plat').value.trim(),
+                    accompagnement: isHoliday ? '' : document.getElementById('fld-accomp').value.trim(),
+                    dessert: isHoliday ? '' : document.getElementById('fld-dessert').value.trim()
+                };
+            } else if (tabKey === 'agenda') {
+                record = {
+                    date: document.getElementById('fld-date').value,
+                    titre: document.getElementById('fld-titre').value.trim(),
+                    heure: document.getElementById('fld-heure').value.trim(),
+                    lieu: document.getElementById('fld-lieu').value.trim(),
+                    description: document.getElementById('fld-desc').value.trim()
+                };
+            } else if (tabKey === 'equipe') {
+                record = {
+                    cycle: document.getElementById('fld-cycle').value,
+                    classe: document.getElementById('fld-classe').value.trim(),
+                    nom: document.getElementById('fld-nom').value.trim(),
+                    role: document.getElementById('fld-role').value.trim(),
+                    email: document.getElementById('fld-email').value.trim()
+                };
+            } else if (tabKey === 'tarifs') {
+                const sel = document.getElementById('fld-cat-select').value;
+                const catVal = sel === '__custom__' ? document.getElementById('fld-cat-custom').value.trim() : sel;
+                if (!catVal) { alert('Veuillez préciser le nom de la catégorie.'); return; }
+                record = {
+                    categorie: catVal,
+                    libelle: document.getElementById('fld-libelle').value.trim(),
+                    prix: document.getElementById('fld-prix').value.trim(),
+                    commentaire: document.getElementById('fld-commentaire').value.trim()
+                };
+            }
+
+            editorModal.hide();
+            showLoading('Enregistrement...', 'Mise à jour du Google Sheet...');
+            try {
+                const payload = rowObj
+                    ? { action: 'adminUpdate', tab: tabKey, rowIndex: rowObj.rowIndex, signature: rowObj.signature, record, secretCode: pwd }
+                    : { action: 'adminCreate', tab: tabKey, record, secretCode: pwd };
+
+                const res = await postToScript(payload);
+                if (res.success === false) {
+                    if (isAuthError(res)) forgetAdminPwd();
+                    throw new Error(res.message);
+                }
+                showAlert('success', `<strong>✅ ${escapeHtml(res.message)}</strong><br><span class="small">La modification sera visible sur le site public d'ici quelques minutes.</span>`);
+                await loadTab(tabKey, false);
+            } catch (err) {
+                showAlert('danger', `<strong>❌ Erreur :</strong> ${escapeHtml(err.message)}`);
+            } finally {
+                hideLoading();
+            }
+        });
+
+        window.askDeleteRow = function (tabKey, rowIndex) {
+            const row = tabData[tabKey].find(r => r.rowIndex === rowIndex);
+            if (!row) return;
+            pendingDeleteContext = { tabKey, row };
+
+            const d = row.data || {};
+            let label = '';
+            if (tabKey === 'cantine') label = `Menu du ${formatFrLong(d.date)}`;
+            else if (tabKey === 'agenda') label = `${d.titre || 'Événement'} (${formatFrLong(d.date)})`;
+            else if (tabKey === 'equipe') label = `${d.nom || 'Membre'}${d.classe ? ' — ' + d.classe : ''}`;
+            else if (tabKey === 'tarifs') label = `${d.libelle || 'Tarif'} (${d.prix || ''})`;
+
+            document.getElementById('deleteConfirmLabel').textContent = label;
+            confirmDeleteModal.show();
+        };
+
+        document.getElementById('btnConfirmDelete').addEventListener('click', async () => {
+            if (!pendingDeleteContext) return;
+            const { tabKey, row } = pendingDeleteContext;
+            pendingDeleteContext = null;
+            confirmDeleteModal.hide();
+
+            const pwd = secretInput.value.trim();
+            showLoading('Suppression...', 'Mise à jour du Google Sheet...');
+            try {
+                const res = await postToScript({
+                    action: 'adminDelete',
+                    tab: tabKey,
+                    rowIndex: row.rowIndex,
+                    signature: row.signature,
+                    secretCode: pwd
+                });
+                if (res.success === false) {
+                    if (isAuthError(res)) forgetAdminPwd();
+                    throw new Error(res.message);
+                }
+                showAlert('success', `<strong>🗑️ ${escapeHtml(res.message)}</strong>`);
+                await loadTab(tabKey, false);
+            } catch (err) {
+                showAlert('danger', `<strong>❌ Erreur :</strong> ${escapeHtml(err.message)}`);
+            } finally {
+                hideLoading();
+            }
+        });
+
+        // Auto-connexion si le mot de passe secrétariat est déjà mémorisé
+        (function init() {
+            let saved = '';
+            try { saved = localStorage.getItem(ADMIN_PWD_KEY) || ''; } catch (e) { }
+            if (saved) {
+                secretInput.value = saved;
+                connectAndLoadAll();
+            }
+        })();
+    </script>
+</body>
+
+</html>
