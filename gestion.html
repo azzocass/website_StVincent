@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Espace Secrétariat — Gestion Cantine, Agenda, Équipe et Tarifs — École Saint Vincent">
+    <meta name="robots" content="noindex, nofollow">
     <title>Espace Secrétariat — Mise à jour du site | École Saint Vincent</title>
 
     <!-- Google Fonts -->
@@ -149,7 +150,9 @@
                                     <i class="bi bi-lock text-muted"></i>
                                 </span>
                                 <input type="password" class="form-control border-start-0" id="adminSecretCode"
-                                    autocomplete="current-password" placeholder="Entrez le mot de passe secrétariat...">
+                                    name="gestion_admin_secret" autocomplete="new-password" readonly
+                                    onfocus="this.removeAttribute('readonly');"
+                                    placeholder="Entrez le mot de passe secrétariat...">
                                 <button class="btn btn-outline-secondary" type="button" id="togglePwdBtn" title="Afficher / masquer">
                                     <i class="bi bi-eye" id="togglePwdIcon"></i>
                                 </button>
@@ -1337,8 +1340,16 @@
             let saved = '';
             try { saved = localStorage.getItem(ADMIN_PWD_KEY) || ''; } catch (e) { }
             if (saved) {
+                secretInput.removeAttribute('readonly');
                 secretInput.value = saved;
                 connectAndLoadAll();
+            } else {
+                // Nettoie un éventuel pré-remplissage forcé par le navigateur (ex: mot de passe de redaction.html sur 127.0.0.1)
+                setTimeout(() => {
+                    if (!isConnected && !localStorage.getItem(ADMIN_PWD_KEY)) {
+                        secretInput.value = '';
+                    }
+                }, 150);
             }
         })();
     </script>
